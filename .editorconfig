@@ -1,0 +1,28 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.java]
+indent_size = 4
+# K&R / "Java" brace style: opening brace on the same line as the statement.
+ij_java_brace_style = end_of_line
+ij_java_align_multiline_parameters = false
+max_line_length = 120
+
+[*.{gradle,groovy}]
+indent_size = 4
+
+[*.{yml,yaml,json}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.{bat,cmd}]
+end_of_line = crlf
