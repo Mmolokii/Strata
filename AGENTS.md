@@ -6,7 +6,7 @@ Strata is a voxel sandbox in Java and Vulkan whose worlds are grown by simulatin
 
 ## Setup (exact commands)
 
-> **M0 in progress.** The commands below are the target set; the issue that adds each one updates this section. Until then only `./gradlew build` and `./gradlew run` exist.
+> **M0 in progress.** The commands below are the target set; the issue that adds each one updates this section. Today `./gradlew build`, `./gradlew :app:run` (prints the version) and `./gradlew :atlas:run` work.
 
 Requires macOS 15+ on Apple silicon (primary), JDK 25 (Temurin) and the Vulkan SDK.
 
@@ -51,7 +51,7 @@ scripts/ci-local.sh
 | `testdata/golden/`, `testdata/worlds/` | Approved images and world hashes |
 | `docs/adr/` | Decisions |
 
-Until M0's restructure lands, the code is the single-module skeleton in `src/`.
+Shared build configuration lives in `build-logic/` convention plugins (`strata.java-conventions`, `strata.lwjgl-conventions`, `strata.application-conventions`); every dependency version is in `gradle/libs.versions.toml`.
 
 ## Enforced by tooling (target, M0)
 
