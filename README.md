@@ -1,96 +1,47 @@
 # Strata
 
-Strata is a voxel game engine written in Java, built directly on
-[LWJGL](https://www.lwjgl.org/) (Lightweight Java Game Library) and raw
-OpenGL — no game framework in between. The long-term goal is a
-Minecraft-like feature set: chunked world generation, an inventory and
-crafting system, mobs with basic AI, redstone-style logic circuits, and
-multiplayer.
+**A voxel sandbox whose world has a geological history you can read, and ground that's still alive.**
 
-## Tech stack, and why
+Strata grows each world by simulating deep time on a continent: plates collide and rift, rock layers are laid down by seas, rivers and swamps, mountains fold and fault, and rivers carve valleys over millions of simulated years. Then it turns that history into a 1 m voxel world you can fly through, and later build, prospect and survive in. Canyon walls show the layers the simulation laid down. Ores sit where geology would put them.
 
-**Java + raw LWJGL, rather than libGDX or C++:**
+Written in Java 25 on raw [LWJGL 3](https://www.lwjgl.org/) and Vulkan. No engine framework.
 
-- **Why not libGDX:** libGDX is a great production choice, but it wraps
-  OpenGL, input, and asset loading behind its own abstractions. Since the
-  point of this project is to actually learn how a rendering engine works —
-  shaders, buffers, the GL state machine, the game loop — going around a
-  framework instead of through one is the better trade for now.
-- **Why not C++:** C++ would mean fighting manual memory management and
-  build tooling on top of learning graphics programming. Java + LWJGL gives
-  direct access to the same OpenGL/GLFW APIs a C++ engine would use, via
-  LWJGL's native bindings, while keeping memory management, the type
-  system, and tooling (Gradle, IntelliJ) friendly for a small team of
-  Java-fluent contributors.
-- **Why LWJGL specifically:** it's a thin, well-maintained Java binding to
-  GLFW (windowing/input), OpenGL, and other native game-dev libraries,
-  with no opinions about engine architecture — that's ours to build.
+> **Status: pre-alpha, planning done, building M0.** Today the code opens a window and clears it, nothing more. The plan is in [docs/BUILD_PROMPT.md](docs/BUILD_PROMPT.md) and the current state is in [PROGRESS.md](PROGRESS.md). Nothing below "Roadmap" exists yet.
 
-**Libraries in use today:**
+## How it works (planned)
 
-| Library | Purpose |
-|---|---|
-| [LWJGL 3](https://www.lwjgl.org/) | Native bindings: windowing, input, OpenGL |
-| GLFW (via LWJGL) | Window/context creation, input handling |
-| OpenGL (via LWJGL) | Rendering |
-| [JOML](https://github.com/JOML-CI/JOML) | Vectors, matrices, quaternions for 3D math |
+1. **Deep time.** A coarse simulation of a 16 km continent: plate motion, uplift, rock deposition by environment, folding, faults, intrusions, stream-power erosion, rivers and lakes. Every cell keeps the stack of rock layers beneath it.
+2. **Bake.** Any 32³ chunk is baked on demand from that model: layer boundaries interpolated, detail added, rivers, caves and ores carved and placed.
+3. **Serve and draw.** An authoritative server (in-process for single-player) streams chunks to a Vulkan client.
 
-Not yet included, planned later as needed: Assimp (model loading), OpenAL
-(audio), a networking library for multiplayer.
+Same seed, same world, on every machine and thread count, checked in CI. Architecture: [DESIGN.md](DESIGN.md). Decisions: [docs/adr](docs/adr/README.md).
 
-## Getting started
+## Roadmap
 
-### Prerequisites
+Each phase ships as its own release with a demo and measured numbers.
 
-- **JDK 21** or newer (the build targets Java 21; compile with
-  `--release 21`, so any newer JDK works fine as your local JDK).
-- **IntelliJ IDEA** (recommended) with the Gradle plugin, or any editor —
-  the project is plain Gradle, no IDE lock-in.
-- macOS on Apple Silicon is the primary dev target right now (see note
-  below on natives for other platforms).
-- No local Gradle install needed — this repo includes the Gradle wrapper
-  (`./gradlew`).
+| Phase | Release | What you'll be able to do |
+|---|---|---|
+| 0 · Foundations | none | Build, test and render in CI |
+| 1 · Deep Time | v0.1 "Atlas" | Watch a continent form as a time-lapse, read maps and cross-sections, fly through a world with banded cliffs, rivers, caves and ore veins |
+| 2 · Vista | v0.2 | See the whole continent from a mountain top: lighting, sky, water, shadows, LOD |
+| 3 · Together | v0.3 | Explore and build with friends on a dedicated server |
+| 4 · The game | v0.4 → v1.0 | Prospect by reading rock, survive ground that moves, build machines from mineral properties |
 
-### Clone and run
+## Building (current skeleton)
+
+Requires JDK 21+ (the plan moves to JDK 25 in M0) on an Apple silicon Mac.
 
 ```bash
-git clone git@github-personal:Mmolokii/Strata.git
-cd Strata
 ./gradlew run
 ```
 
-`./gradlew run` should compile the project and open an 800x600 window
-titled "Strata" that clears to a dark slate-blue color every frame. Press
-`Escape` or close the window to exit cleanly. See `Main.java` for a
-heavily-commented walkthrough of what each GLFW/OpenGL call does.
-
-### A note on native libraries and platforms
-
-LWJGL ships platform-specific native binaries. `build.gradle` is currently
-pinned to `natives-macos-arm64` (Apple Silicon). If you're on an Intel Mac,
-Linux, or Windows, change the `lwjglNatives` value in `build.gradle` to
-the matching classifier (`natives-macos`, `natives-linux`,
-`natives-windows`) before building. We'll revisit this (e.g. multi-platform
-CI matrix, OS detection in the build script) once the team needs it.
-
-### Building without running
-
-```bash
-./gradlew build
-```
-
-This compiles, runs tests, and packages the project. CI runs this on
-every push and pull request (see `.github/workflows/build.yml`).
-
-## Project status
-
-**Early development.** The engine currently does nothing more than open a
-window and clear the screen — this is the foundation commit. See
-[DESIGN.md](DESIGN.md) for the planned architecture and milestone roadmap.
-Expect frequent breaking changes and no stability guarantees yet.
+This opens an 800 × 600 window that clears to slate blue. Escape closes it. M0 replaces this with the multi-module build and a Vulkan window; these instructions change with it.
 
 ## Contributing
 
-We branch `feature/*` work off `develop`, and merge `develop` into `main`
-via reviewed pull requests. See [DESIGN.md](DESIGN.md) for where things are
-headed architecturally before picking up a feature.
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md). Security reports: [SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT](LICENSE)

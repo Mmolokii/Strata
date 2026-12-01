@@ -1,0 +1,38 @@
+# Progress
+
+_Last updated: 2026-12-01_ · **Build mode** (no learner tasks)
+
+> Narrative status. The [Strata board](https://github.com/users/Mmolokii/projects/7) and its issues are the system of record for individual pieces of work. The plan is [docs/BUILD_PROMPT.md](docs/BUILD_PROMPT.md).
+
+## Phases and milestones
+
+| Phase | Milestone | Status |
+|---|---|---|
+| 0 · Foundations | M0 · Foundations | 🟡 In progress (plan written: #2) |
+| 1 · Deep Time → v0.1 | M1 · World core | ⚪ Not started |
+| | M2 · Atlas and the viewer | ⚪ Not started |
+| | M3 · Plates and strata | ⚪ Not started |
+| | M4 · Erosion and water | ⚪ Not started |
+| | M5 · The voxel bake | ⚪ Not started |
+| | M6 · v0.1 "Atlas" release | ⚪ Not started |
+| 2 · Vista → v0.2 | M7–M11 ([epic #63](https://github.com/Mmolokii/Strata/issues/63)) | ⚪ Not started |
+| 3 · Together → v0.3 | M12–M15 ([epic #64](https://github.com/Mmolokii/Strata/issues/64)) | ⚪ Not started |
+| 4 · The game → v1.0 | M16–M22 ([epic #65](https://github.com/Mmolokii/Strata/issues/65)) | ⚪ Not started |
+
+## Where things stand
+
+**Before this plan (July 2026):** a single-module Gradle project on Java 21 and LWJGL 3.4.2 that opens a GLFW window and clears it with OpenGL, plus a one-job CI workflow. Merged to `main` in PR #1. The `develop` branch holds the same commits.
+
+**Done (2026-12-01)**
+- Scope redefined: a voxel sandbox whose worlds are grown by simulating geological history, built in four phases that each ship a release ([BUILD_PROMPT §0](docs/BUILD_PROMPT.md#0-decisions-agreed-in-the-first-session-2026-12-01))
+- Plan written: `docs/BUILD_PROMPT.md` (decisions, architecture, features by phase, structure, stack, milestones M0–M22, challenges, docs plan, positioning, working agreement)
+- ADRs 0001–0006 accepted (Java 25 + LWJGL; Vulkan; client/server split from day one; finite two-scale continent; determinism; build and quality gates); 0007–0014 reserved
+- `README.md`, `DESIGN.md` v1, `AGENTS.md`, `CONTRIBUTING.md`, `SECURITY.md`, code of conduct, MIT licence, `docs/process/project-management.md`
+- Labels, issue templates (task, spike, bug, epic), PR template with a determinism checklist, CODEOWNERS, PR hygiene and label sync workflows
+- 23 GitHub milestones (M0–M22), 61 issues with acceptance criteria for M0–M6 (#2–#62), 3 phase epics (#63–#65), all on the [project board](https://github.com/users/Mmolokii/projects/7)
+
+**Not yet true** (M0 work): the commands in `AGENTS.md` don't exist yet, there's no branch protection, and JDK 25 isn't installed on the author's Mac.
+
+**Next**
+- M0, in this order: Gradle restructure (#3), natives per OS (#4), then the two Vulkan spikes (#11, #12), which retire the biggest risk; gates and CI (#5–#9) in between
+- Install JDK 25 (`brew install --cask temurin@25`) and the Vulkan SDK

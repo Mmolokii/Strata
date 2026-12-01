@@ -1,0 +1,104 @@
+# AGENTS.md
+
+Instructions for AI coding agents (and humans) working in this repository. Read this before changing anything. The repo is public, and every commit, PR and issue is visible to reviewers.
+
+Strata is a voxel sandbox in Java and Vulkan whose worlds are grown by simulating geological history. Start with [DESIGN.md](DESIGN.md) and the plan in [docs/BUILD_PROMPT.md](docs/BUILD_PROMPT.md). Current state: [PROGRESS.md](PROGRESS.md).
+
+## Setup (exact commands)
+
+> **M0 in progress.** The commands below are the target set; the issue that adds each one updates this section. Until then only `./gradlew build` and `./gradlew run` exist.
+
+Requires macOS 15+ on Apple silicon (primary), JDK 25 (Temurin) and the Vulkan SDK.
+
+```bash
+brew install --cask temurin@25
+```
+
+```bash
+scripts/ci-local.sh
+```
+
+`scripts/ci-local.sh` must end with `✓ ci-local passed every CI step` before you open a PR.
+
+## Commands (target, M0)
+
+| Task | Command |
+|---|---|
+| Build everything | `./gradlew build` |
+| Unit and property tests, coverage tiers | `./gradlew check` |
+| Fix formatting | `./gradlew spotlessApply` |
+| Run the game (integrated server + client) | `./gradlew :app:run` |
+| Run the Atlas CLI | `./gradlew :atlas:run --args="--seed 42 --out build/atlas"` |
+| Golden-image tests (needs a Vulkan device or lavapipe) | `./gradlew renderTest` |
+| Determinism hashes | `./gradlew :world:determinismTest` |
+| Benchmarks | `./gradlew :bench:jmh` |
+| **The whole CI gate, locally** | `scripts/ci-local.sh` |
+
+## Where things live
+
+| Path | What |
+|---|---|
+| `core/` | Math, coordinates, materials, chunk storage, deterministic RNG and noise |
+| `geology/` | The deep-time simulation and continent model |
+| `world/` | Voxel bake, chunk jobs, saves |
+| `server/` | Authoritative world and tick loop |
+| `protocol/` | Messages and the `Transport` interface |
+| `render/` | Vulkan renderer and shaders |
+| `client/` | Window, input, camera, UI |
+| `atlas/` | CLI that renders maps, cross-sections and time-lapses |
+| `app/` | Launcher |
+| `bench/` | JMH benchmarks |
+| `testdata/golden/`, `testdata/worlds/` | Approved images and world hashes |
+| `docs/adr/` | Decisions |
+
+Until M0's restructure lands, the code is the single-module skeleton in `src/`.
+
+## Enforced by tooling (target, M0)
+
+| Rule | Enforced by |
+|---|---|
+| google-java-format | Spotless |
+| Bug patterns, null safety | Error Prone + NullAway |
+| Coverage: 90% `core`, `geology`; 80% `world`, `server`, `protocol`, `atlas`; `render`, `client`, `app` exempt with a reason | JaCoCo tiers |
+| Headless modules never depend on LWJGL; client modules never depend on server-side modules | Module rules in `build-logic` |
+| Same seed and generator version give the same world on macOS and Linux at 1 and N threads | Determinism tests in CI |
+| Rendering matches approved images | Golden-image tests on lavapipe |
+| Actions pinned to SHAs, least-privilege tokens | zizmor, actionlint |
+| CI and local run the same steps | `scripts/ci-local.sh` parses `ci.yml` |
+| Conventional PR titles; PRs close an issue | `pr-hygiene.yml` |
+| No direct pushes to `main`; required checks; squash only | Repository ruleset (`docs/branch-protection.md`, M0) |
+
+## Never do
+
+These can't all be enforced by tooling. Breaking one is a bug, even if CI is green.
+
+**Determinism and correctness**
+1. **Never use `java.util.Random`, `ThreadLocalRandom`, `Math.random` or wall-clock time in generation code.** Derive streams from the seed with a stable key ([ADR 0005](docs/adr/0005-deterministic-world-generation.md)).
+2. **Never use `Math.sin`, `Math.pow`, `Math.exp` and similar in generation code.** Use `StrictMath` or integer maths.
+3. **Never change generation output without bumping `generatorVersion`** and updating the golden hashes in the same PR.
+4. **Never let rendering or client code reach into `world`, `geology` or `server`.** Everything crosses `protocol` ([ADR 0003](docs/adr/0003-integrated-server-from-day-one.md)).
+5. **Never allocate in the render loop.** Use `MemoryStack`, pooled buffers and JOML's in-place methods.
+
+**Honesty**
+6. **Never fabricate a number.** Every simulation time, bake time, frame time or memory figure comes from a command you ran, with its output and the machine spec.
+7. **Never hide a failing exit code** (`cmd | tail`, `|| true`). Scripts run with `set -euo pipefail`.
+8. **Never weaken a gate to get green**: lowering coverage, deleting or skipping a test, loosening an image tolerance, disabling a check, loosening branch protection. If a gate is wrong, change it in its own PR that says why.
+9. **Never re-approve a golden image without looking at it.** The PR shows the old and new images.
+
+**Originality**
+10. **Never copy another game's names, art, sounds, block set or signature mechanics.** Strata is not a clone; its materials are real rocks and minerals and its art is original.
+
+**Process**
+11. **Never start work over 30 minutes without an issue** that has acceptance criteria.
+12. **Never add a runtime dependency without justifying it** in the PR: one line on why, and the alternative considered.
+13. **Never edit the decision of an accepted ADR.** Write a new one that supersedes it.
+14. **Never push to `main`, force-push a shared branch, or merge with `--admin`.**
+15. **Never commit secrets, and never add AI attribution** (`Co-Authored-By`, "Generated with") to commits or PRs.
+
+## How to deliver a change
+
+1. Take an issue and create a branch: `feat/<issue>-slug`, `fix/…`, `docs/…`, `ci/…`, `chore/…`.
+2. Make small conventional commits (`feat(geology): classify plate boundaries`).
+3. Run `scripts/ci-local.sh` and make sure it passes.
+4. Open the PR with the template filled in: `Closes #<issue>`, how it was tested (real output), risk and rollback.
+5. A PR is ready when every check is green **and** `gh pr view --json mergeStateStatus` says `CLEAN`.
