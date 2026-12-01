@@ -31,8 +31,10 @@ _Last updated: 2026-12-01_ · **Build mode** (no learner tasks)
 - Labels, issue templates (task, spike, bug, epic), PR template with a determinism checklist, CODEOWNERS, PR hygiene and label sync workflows
 - 23 GitHub milestones (M0–M22), 61 issues with acceptance criteria for M0–M6 (#2–#62), 3 phase epics (#63–#65), all on the [project board](https://github.com/users/Mmolokii/projects/7)
 
-**Not yet true** (M0 work): the commands in `AGENTS.md` don't exist yet, there's no branch protection, and JDK 25 isn't installed on the author's Mac.
+**#3 Gradle modules** (this PR): ten modules (`core`, `geology`, `world`, `server`, `protocol`, `render`, `client`, `atlas`, `app`, `bench`) with the Kotlin DSL, a version catalog and `build-logic` convention plugins; Java 25 toolchain; Gradle 9.9.2 with a pinned distribution checksum; package `io.github.mmolokii.strata`. The old OpenGL window is gone (it's in git history at `81363d9`); `:app:run` prints the version until the Vulkan window (#14).
+
+**Not yet true** (M0 work): most commands in `AGENTS.md`, branch protection beyond the old classic rule, natives for platforms other than macOS arm64.
 
 **Next**
-- M0, in this order: Gradle restructure (#3), natives per OS (#4), then the two Vulkan spikes (#11, #12), which retire the biggest risk; gates and CI (#5–#9) in between
-- Install JDK 25 (`brew install --cask temurin@25`) and the Vulkan SDK
+- M0, in this order: natives per OS (#4), then the two Vulkan spikes (#11, #12), which retire the biggest risk; gates and CI (#5–#9) in between
+- Install the Vulkan SDK before the spikes (#11)

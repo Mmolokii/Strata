@@ -28,15 +28,19 @@ Each phase ships as its own release with a demo and measured numbers.
 | 3 · Together | v0.3 | Explore and build with friends on a dedicated server |
 | 4 · The game | v0.4 → v1.0 | Prospect by reading rock, survive ground that moves, build machines from mineral properties |
 
-## Building (current skeleton)
+## Building
 
-Requires JDK 21+ (the plan moves to JDK 25 in M0) on an Apple silicon Mac.
+Requires JDK 25. Apple silicon Macs are the primary target for now; other platforms follow in M0 (#4).
 
 ```bash
-./gradlew run
+./gradlew build
 ```
 
-This opens an 800 × 600 window that clears to slate blue. Escape closes it. M0 replaces this with the multi-module build and a Vulkan window; these instructions change with it.
+```bash
+./gradlew :app:run --args=--version
+```
+
+Today the app only prints its version. The Vulkan window arrives later in M0 (#14).
 
 ## Contributing
 
