@@ -26,3 +26,9 @@ trim_trailing_whitespace = false
 
 [*.{bat,cmd}]
 end_of_line = crlf
+
+[*.kts]
+indent_size = 4
+
+[*.toml]
+indent_size = 2
