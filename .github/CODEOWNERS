@@ -1,0 +1,8 @@
+# Every change needs the maintainer's review. Generation code and the
+# release pipeline are listed explicitly so that stays true if more
+# owners are added later.
+*                @Mmolokii
+/.github/        @Mmolokii
+/geology/        @Mmolokii
+/world/          @Mmolokii
+/testdata/       @Mmolokii

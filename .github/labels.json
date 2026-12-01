@@ -1,0 +1,27 @@
+{
+  "labels": [
+    { "name": "type:epic", "color": "3e1f79", "description": "Phase parent issue; detailed work is written when the phase starts" },
+    { "name": "type:feature", "color": "1d76db", "description": "New capability" },
+    { "name": "type:bug", "color": "d73a4a", "description": "Contradicts the docs, the tests or determinism" },
+    { "name": "type:spike", "color": "f9d0c4", "description": "Timeboxed investigation; output is a decision or ADR" },
+    { "name": "type:perf", "color": "fbca04", "description": "Measured speed, memory or frame time work" },
+    { "name": "type:infra", "color": "0e8a16", "description": "Build, CI, release, repository settings" },
+    { "name": "type:docs", "color": "0075ca", "description": "Docs and ADRs" },
+    { "name": "type:tech-debt", "color": "a2662c", "description": "A known shortcut being paid down" },
+    { "name": "type:chore", "color": "cfd3d7", "description": "Maintenance with no behaviour change" },
+    { "name": "area:core", "color": "c5def5", "description": "Math, materials, chunk storage, RNG and noise" },
+    { "name": "area:geology", "color": "c5def5", "description": "Deep-time simulation and continent model" },
+    { "name": "area:world", "color": "c5def5", "description": "Voxel bake, chunk jobs, saves" },
+    { "name": "area:server", "color": "c5def5", "description": "Authoritative world and tick loop" },
+    { "name": "area:protocol", "color": "c5def5", "description": "Messages, transports, networking" },
+    { "name": "area:render", "color": "c5def5", "description": "Vulkan renderer and shaders" },
+    { "name": "area:client", "color": "c5def5", "description": "Window, input, camera, UI" },
+    { "name": "area:atlas", "color": "c5def5", "description": "Atlas CLI: maps, cross-sections, time-lapses" },
+    { "name": "area:gameplay", "color": "c5def5", "description": "Survival, prospecting, crafting, machines, creatures" },
+    { "name": "area:build", "color": "c5def5", "description": "Gradle, quality gates, CI, releases" },
+    { "name": "determinism-sensitive", "color": "b60205", "description": "Touches generation: needs the determinism checklist" },
+    { "name": "needs-adr", "color": "fbca04", "description": "A decision that needs an ADR before merge" },
+    { "name": "no-issue", "color": "ededed", "description": "PR that doesn't need a linked issue (trivial fix)" }
+  ],
+  "remove": ["bug", "documentation", "enhancement", "good first issue", "help wanted", "invalid", "question", "wontfix", "duplicate"]
+}

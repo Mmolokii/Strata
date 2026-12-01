@@ -1,0 +1,34 @@
+name: Bug report
+description: Something doesn't work as documented
+labels: ["type:bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: Include the seed and coordinates if it's about the world.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Strata version or commit
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: OS, CPU and GPU (e.g. macOS 27.2, Apple M4)
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      render: text
