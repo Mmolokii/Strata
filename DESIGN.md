@@ -1,44 +1,90 @@
-# Strata — Design Document
+# Strata design
 
-This document tracks the intended architecture of the engine as it grows.
-Most sections are stubs for now — fill them in as each system is actually
-built, rather than speculatively up front.
+_Version 1, written in M0 (2026-12-01). Almost everything here is **(planned)**: the code is still the July 2026 skeleton. Sections are updated in the PR that builds them._
 
-## Architecture Overview
+## 1. Goals and non-goals
 
-TODO: high-level module diagram and data flow once more than `engine`
-exists (how `engine`, `render`, `world`, `entity`, `ui`, and `net` talk to
-each other).
+**Goals**
+- Grow each world by simulating its geological history, so that terrain, rivers, rock layers, caves and ores are coherent and explainable.
+- Let players explore that world at 1 m voxel resolution, and later build, prospect and survive in it, alone or together.
+- Same seed, same world, on every machine ([ADR 0005](docs/adr/0005-deterministic-world-generation.md)).
+- Measured performance: every number in the docs comes from a run, with the machine spec.
 
-## Rendering Pipeline
+**Non-goals (until v1.0)**
+- Infinite worlds ([ADR 0004](docs/adr/0004-finite-continent-two-scale-generation.md)).
+- Physically exact geology. The model is a plausible, explainable simplification, with references in `docs/geology.md` (M3).
+- Mobile, consoles or the web.
+- A modding API.
 
-TODO: shader pipeline, buffer/mesh strategy, chunk meshing approach,
-frustum culling, batching.
+## 2. Modules
 
-## World / Chunk System
+```
+core ◀── geology ◀── world ◀── server ◀──┐
+  ▲                                      app
+  ├── protocol ◀── client ◀──────────────┘
+  └── render ◀──── client
+atlas ──▶ geology, world          bench ──▶ headless modules
+```
 
-TODO: chunk size and storage format, block registry, terrain generation
-strategy, chunk loading/unloading, serialization.
+| Module | Owns | Must not depend on |
+|---|---|---|
+| `core` | Math, coordinates, materials and blocks, chunk storage, deterministic RNG and noise | Anything else in the repo; LWJGL |
+| `geology` | The deep-time simulation and the continent model | LWJGL, `world`, client modules |
+| `world` | Voxel bake, chunk jobs, world metadata and saves | LWJGL, client modules |
+| `server` | Authoritative world, tick loop, players, edits | LWJGL, client modules |
+| `protocol` | Messages and the `Transport` interface | LWJGL, server-side modules |
+| `render` | Vulkan: device, swapchain, memory, meshing, pipelines | Server-side modules |
+| `client` | Window, input, camera, UI, connection | Server-side modules |
+| `atlas` | CLI image output of the simulation | LWJGL |
+| `app` | Launcher: integrated server + client | — |
 
-## Entity System
+The "must not depend on" column is enforced by the build ([ADR 0006](docs/adr/0006-build-and-quality-gates.md)).
 
-TODO: entity/component approach, player controller, mob AI architecture.
+## 3. The life of a world (planned)
 
-## Networking (placeholder)
+1. **Create.** `(seed, generatorVersion, parameters)` defines the world. The server runs the deep-time simulation once and caches the continent model next to the world save.
+2. **Simulate deep time** (`geology`). On a coarse grid (planned 1024², 16 m cells), for each epoch:
+   1. move plates and classify boundaries (convergent, divergent, transform);
+   2. apply uplift and subsidence; place intrusions and volcanoes;
+   3. classify each cell's environment (deep sea, shelf, shore, river, swamp, desert, mountain) and deposit layers;
+   4. deform layers (folds near convergent boundaries, fault offsets);
+   5. erode: stream-power fluvial erosion with an implicit solver, thermal erosion; route flow, fill lakes, move sediment into new layers;
+   6. append a snapshot to the history log.
+3. **Bake** (`world`). A 32³ chunk at chunk coordinates `c` is a pure function of the continent model, the seed and `c`: interpolate layer boundaries from surrounding cells, add detail noise, carve rivers, lakes and caves, place ores, apply player edits if any are stored.
+4. **Serve** (`server`). Each tick (20 TPS) the server works out which chunks each player needs, schedules bakes on a worker pool, and sends finished chunks as `protocol` messages.
+5. **Draw** (`client`, `render`). The client hands chunk data to the renderer, which meshes on worker threads, uploads, culls and draws.
 
-TODO: client/server model, protocol, serialization, authority model. Not
-started — placeholder section for when multiplayer work begins.
+## 4. Data formats (planned)
 
-## Milestones
+| Data | Format | Decided in |
+|---|---|---|
+| Chunk storage | 32³ cubic chunk, palette of block states plus a bit-packed index array | ADR 0008 (M1) |
+| Layer stack | Packed per-cell arrays: rock id, top elevation, age, deformation flags; capped depth with thin layers merged | ADR 0010 (M3) |
+| Continent model cache | Versioned binary file keyed by `(seed, generatorVersion, parameters)` | M4 |
+| World metadata | Small versioned file: seed, generator version, parameters, created-at | M1 |
+| Edits | Region files of changed chunks | Phase 3 (M14) |
+| Network messages | Versioned binary messages | ADR 0014 (M12) |
 
-Rough phase order. Each phase is expected to reshape earlier assumptions,
-so treat this as a sequence of priorities, not a fixed spec.
+## 5. Threading (planned)
 
-1. **Engine core** — window/context management, game loop, input,
-   basic rendering pipeline (this is where we are now).
-2. **Inventory / crafting** — item system, inventory UI, crafting logic.
-3. **Mobs + AI** — entity system, basic mob behaviors/pathing.
-4. **World gen / biomes** — chunked terrain generation, biome variation.
-5. **Redstone** — logic/circuit system built on the block/world model.
-6. **Multiplayer** — client/server architecture, networking, sync.
-7. **Polish** — performance, UX, content pass.
+| Thread | Work |
+|---|---|
+| Main thread | GLFW events and window (required on macOS: `-XstartOnFirstThread`), frame submission |
+| Server tick thread | Fixed 20 TPS loop: player tracking, edits, scheduling |
+| Generation pool | Chunk bakes and parallel simulation stages (`ForkJoinPool`), results independent of thread count |
+| Meshing pool | Chunk meshing on the client |
+| Virtual threads | I/O: saves, network (Phase 3) |
+
+## 6. Determinism rules
+
+Summarised from [ADR 0005](docs/adr/0005-deterministic-world-generation.md): derived random streams only; `StrictMath` for transcendental functions in generation; no unordered iteration that affects results; parallel stages write disjoint outputs; golden world hashes checked on macOS and Linux at 1 and N threads; any output change bumps `generatorVersion`.
+
+## 7. Failure modes (planned)
+
+| Failure | Behaviour |
+|---|---|
+| No Vulkan device or driver | A clear error naming the missing driver and how to install it; `atlas` still works headless |
+| Validation layer error (debug, CI) | Logged with the object names; fails golden-image tests |
+| Swapchain out of date (resize, minimise) | Recreate the swapchain; skip frames while minimised |
+| Continent cache from another generator version | Ignored and regenerated, with a log line |
+| Corrupt world metadata | Refuse to load with a clear message; never overwrite it |

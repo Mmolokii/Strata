@@ -1,0 +1,21 @@
+name: Epic
+description: A phase or workstream; detailed tasks are written as sub-issues when it starts
+labels: ["type:epic"]
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Outcome
+      description: What is true when this is done, and the release it ships in.
+    validations:
+      required: true
+  - type: textarea
+    id: milestones
+    attributes:
+      label: Milestones and exit tests
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Open questions, risks, ADRs
