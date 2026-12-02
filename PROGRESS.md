@@ -31,10 +31,12 @@ _Last updated: 2026-12-01_ · **Build mode** (no learner tasks)
 - Labels, issue templates (task, spike, bug, epic), PR template with a determinism checklist, CODEOWNERS, PR hygiene and label sync workflows
 - 23 GitHub milestones (M0–M22), 61 issues with acceptance criteria for M0–M6 (#2–#62), 3 phase epics (#63–#65), all on the [project board](https://github.com/users/Mmolokii/projects/7)
 
-**#3 Gradle modules** (this PR): ten modules (`core`, `geology`, `world`, `server`, `protocol`, `render`, `client`, `atlas`, `app`, `bench`) with the Kotlin DSL, a version catalog and `build-logic` convention plugins; Java 25 toolchain; Gradle 9.9.2 with a pinned distribution checksum; package `io.github.mmolokii.strata`. The old OpenGL window is gone (it's in git history at `81363d9`); `:app:run` prints the version until the Vulkan window (#14).
+**#3 Gradle modules** ([#67](https://github.com/Mmolokii/Strata/pull/67)): ten modules (`core`, `geology`, `world`, `server`, `protocol`, `render`, `client`, `atlas`, `app`, `bench`) with the Kotlin DSL, a version catalog and `build-logic` convention plugins; Java 25 toolchain; Gradle 9.9.2 with a pinned distribution checksum; package `io.github.mmolokii.strata`. The old OpenGL window is gone (it's in git history at `81363d9`); `:app:run` prints the version until the Vulkan window (#14).
 
-**Not yet true** (M0 work): most commands in `AGENTS.md`, branch protection beyond the old classic rule, natives for platforms other than macOS arm64.
+**#4 Natives per OS** (this PR): LWJGL natives chosen from the host OS and CPU, with `-Pstrata.natives=<id>` to build for another platform; `build-logic` has its own tests, run by `./gradlew check`; a render test loads LWJGL's native library; CI builds on macOS and Linux.
+
+**Not yet true** (M0 work): most commands in `AGENTS.md`, branch protection beyond the old classic rule.
 
 **Next**
-- M0, in this order: natives per OS (#4), then the two Vulkan spikes (#11, #12), which retire the biggest risk; gates and CI (#5–#9) in between
+- M0, in this order: the two Vulkan spikes (#11, #12), which retire the biggest risk; gates and CI (#5–#9) in between
 - Install the Vulkan SDK before the spikes (#11)
