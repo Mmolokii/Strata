@@ -1,14 +1,19 @@
 // Modules that talk to the GPU or the window system (render, client, app).
 // Headless modules must never apply this (ADR 0003); #7 makes that a build failure.
+import strata.build.NativeTarget
+
 plugins {
     id("strata.java-conventions")
 }
 
 val libs = the<VersionCatalogsExtension>().named("libs")
 
-// Pinned to Apple silicon for now, as in the July 2026 skeleton.
-// #4 replaces this with natives chosen per host OS and architecture.
-val lwjglNatives = "natives-macos-arm64"
+// Natives for the host by default; -Pstrata.natives=<id> builds for another platform (NativeTarget).
+val nativeTarget = NativeTarget.resolve(
+    providers.gradleProperty(NativeTarget.PROPERTY).orNull,
+    providers.systemProperty("os.name").get(),
+    providers.systemProperty("os.arch").get(),
+)
 
 dependencies {
     implementation(platform(libs.findLibrary("lwjgl-bom").get()))
@@ -17,6 +22,11 @@ dependencies {
     implementation(libs.findLibrary("lwjgl-vulkan").get())
     implementation(libs.findLibrary("joml").get())
 
-    runtimeOnly(variantOf(libs.findLibrary("lwjgl-core").get()) { classifier(lwjglNatives) })
-    runtimeOnly(variantOf(libs.findLibrary("lwjgl-glfw").get()) { classifier(lwjglNatives) })
+    runtimeOnly(variantOf(libs.findLibrary("lwjgl-core").get()) { classifier(nativeTarget.classifier) })
+    runtimeOnly(variantOf(libs.findLibrary("lwjgl-glfw").get()) { classifier(nativeTarget.classifier) })
+}
+
+tasks.withType<Test>().configureEach {
+    // LWJGL calls native code through the FFM API; Java 25 warns unless access is granted.
+    jvmArgs("--enable-native-access=ALL-UNNAMED")
 }
