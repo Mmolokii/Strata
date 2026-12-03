@@ -32,6 +32,7 @@ scripts/ci-local.sh
 | Golden-image tests (needs a Vulkan device or lavapipe) | `./gradlew renderTest` |
 | Determinism hashes | `./gradlew :world:determinismTest` |
 | Benchmarks | `./gradlew :bench:jmh` |
+| Build for another platform (natives) | `./gradlew :app:installDist -Pstrata.natives=linux-x64` (also `macos-arm64`, `macos-x64`, `linux-arm64`, `windows-x64`, `windows-arm64`) |
 | **The whole CI gate, locally** | `scripts/ci-local.sh` |
 
 ## Where things live
@@ -51,7 +52,7 @@ scripts/ci-local.sh
 | `testdata/golden/`, `testdata/worlds/` | Approved images and world hashes |
 | `docs/adr/` | Decisions |
 
-Shared build configuration lives in `build-logic/` convention plugins (`strata.java-conventions`, `strata.lwjgl-conventions`, `strata.application-conventions`); every dependency version is in `gradle/libs.versions.toml`.
+Shared build configuration lives in `build-logic/` convention plugins (`strata.java-conventions`, `strata.lwjgl-conventions`, `strata.application-conventions`); every dependency version is in `gradle/libs.versions.toml`. LWJGL natives are chosen per host by `strata.build.NativeTarget` (tested in `build-logic`, run by `./gradlew check`).
 
 ## Enforced by tooling (target, M0)
 

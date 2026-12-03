@@ -30,7 +30,7 @@ Each phase ships as its own release with a demo and measured numbers.
 
 ## Building
 
-Requires JDK 25. Apple silicon Macs are the primary target for now; other platforms follow in M0 (#4).
+Requires JDK 25. Apple silicon Macs are the primary target; the build also works on Intel Macs, Linux (x64, arm64) and Windows (x64, arm64), picking LWJGL's native libraries for the machine it runs on.
 
 ```bash
 ./gradlew build
