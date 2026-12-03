@@ -10,7 +10,6 @@ Numbers are assigned in order. Before taking a number, check the reserved list. 
 
 | Number | For | Milestone |
 |---|---|---|
-| 0007 | macOS Vulkan driver (MoltenVK vs KosmicKrisp) and headless rendering in CI (lavapipe) | M0 |
 | 0008 | Chunk storage: cubic 32³ chunks, palette compression, block state encoding | M1 |
 | 0009 | Deterministic RNG and noise: own implementation vs a library | M1 |
 | 0010 | The deep-time simulation model: grid, epochs, plates, layer stacks | M3 |
@@ -18,6 +17,7 @@ Numbers are assigned in order. Before taking a number, check the reserved list. 
 | 0012 | Renderer architecture: frame graph, memory allocation, descriptors, pipelines | M7 |
 | 0013 | Original texture and art pipeline | M10 |
 | 0014 | Network transport and protocol (Netty vs NIO, message schema) | M12 |
+| 0015 | Headless Vulkan rendering in CI (lavapipe) and the golden-image setup | M0 |
 
 ## Index
 
@@ -29,3 +29,4 @@ Numbers are assigned in order. Before taking a number, check the reserved list. 
 | [0004](0004-finite-continent-two-scale-generation.md) | A finite continent at two scales: simulated coarse model, voxels baked on demand | Accepted |
 | [0005](0005-deterministic-world-generation.md) | Deterministic world generation, enforced by cross-OS hash tests | Accepted |
 | [0006](0006-build-and-quality-gates.md) | Gradle multi-module build with convention plugins and enforced quality gates | Accepted |
+| [0007](0007-macos-vulkan-driver-and-feature-baseline.md) | macOS: develop on MoltenVK, test KosmicKrisp, code to the feature set both share | Accepted |
