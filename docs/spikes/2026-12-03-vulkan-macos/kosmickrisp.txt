@@ -1,0 +1,47 @@
+# Spike #11 run on kosmickrisp
+# Apple M4, macOS 27.2.1 (26B131), Temurin 25.0.5.1, LWJGL 3.4.3, Vulkan loader + validation layers 1.4.363 (Homebrew)
+# VK_DRIVER_FILES=<kosmickrisp ICD> ./gradlew :render:runVulkanSpike --args=--script
+
+instance layers: [VK_LAYER_KHRONOS_validation], extensions: [VK_KHR_surface, VK_EXT_metal_surface, VK_EXT_debug_utils, VK_KHR_portability_enumeration]
+---- device report ----
+device                                           Apple M4
+driver                                           KosmicKrisp Mesa 26.3.1
+api version                                      1.4.363
+conformance version                              1.4.6.2
+portability subset (non-conformant parts)        false
+queue family (graphics+present)                  0
+compute on that family                           true
+1.3 dynamicRendering                             true
+1.3 synchronization2                             true
+1.3 maintenance4                                 true
+1.2 descriptorIndexing                           true
+1.2 runtimeDescriptorArray                       true
+1.2 descriptorBindingPartiallyBound              true
+1.2 shaderSampledImageArrayNonUniformIndexing    true
+1.2 bufferDeviceAddress                          true
+1.2 timelineSemaphore                            true
+1.2 drawIndirectCount                            true
+multiDrawIndirect                                true
+drawIndirectFirstInstance                        true
+shaderInt64                                      true
+geometryShader                                   false
+fillModeNonSolid                                 false
+VK_EXT_mesh_shader                               false
+maxDrawIndirectCount                             65535
+maxComputeWorkGroupInvocations                   1024
+maxStorageBufferRange                            4294967295
+maxPushConstantsSize                             256
+maxBoundDescriptorSets                           32
+maxPerStageDescriptorSampledImages               1048576
+maxImageArrayLayers                              2048
+maxImageDimension2D                              16384
+device extensions                                145
+-----------------------
+script t=1,0s step 0
+script t=2,0s step 1
+script t=3,0s step 2
+script t=4,0s step 3
+script t=5,0s step 4
+script t=6,5s step 5
+
+frames drawn: 397, swapchain recreations: 3, waits while minimised: 1, validation errors+warnings: 0

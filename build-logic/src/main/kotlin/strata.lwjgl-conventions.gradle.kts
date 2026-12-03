@@ -27,6 +27,7 @@ dependencies {
 }
 
 tasks.withType<Test>().configureEach {
-    // LWJGL calls native code through the FFM API; Java 25 warns unless access is granted.
-    jvmArgs("--enable-native-access=ALL-UNNAMED")
+    // LWJGL calls native code through the FFM API and still uses sun.misc.Unsafe;
+    // Java 25 warns about both unless they're allowed.
+    jvmArgs("--enable-native-access=ALL-UNNAMED", "--sun-misc-unsafe-memory-access=allow")
 }

@@ -33,10 +33,11 @@ _Last updated: 2026-12-01_ · **Build mode** (no learner tasks)
 
 **#3 Gradle modules** ([#67](https://github.com/Mmolokii/Strata/pull/67)): ten modules (`core`, `geology`, `world`, `server`, `protocol`, `render`, `client`, `atlas`, `app`, `bench`) with the Kotlin DSL, a version catalog and `build-logic` convention plugins; Java 25 toolchain; Gradle 9.9.2 with a pinned distribution checksum; package `io.github.mmolokii.strata`. The old OpenGL window is gone (it's in git history at `81363d9`); `:app:run` prints the version until the Vulkan window (#14).
 
-**#4 Natives per OS** (this PR): LWJGL natives chosen from the host OS and CPU, with `-Pstrata.natives=<id>` to build for another platform; `build-logic` has its own tests, run by `./gradlew check`; a render test loads LWJGL's native library; CI builds on macOS and Linux.
+**#4 Natives per OS** ([#68](https://github.com/Mmolokii/Strata/pull/68)): LWJGL natives chosen from the host OS and CPU, with `-Pstrata.natives=<id>` to build for another platform; `build-logic` has its own tests, run by `./gradlew check`; a render test loads LWJGL's native library; CI builds on macOS and Linux.
+
+**#11 Vulkan on the Mac** (this PR, [ADR 0007](docs/adr/0007-macos-vulkan-driver-and-feature-baseline.md)): a spike clears a swapchain through scripted resize, minimise and restore with zero validation errors or warnings on both MoltenVK 1.4.2 and KosmicKrisp (Mesa 26.3.1) on the author's M4. Decision: develop on MoltenVK, test KosmicKrisp, code to the shared baseline (Vulkan 1.3, dynamic rendering, sync2, descriptor indexing, multi-draw indirect; push constants ≤ 256 bytes). KosmicKrisp alone has `drawIndirectCount`; MoltenVK alone has wireframe fill.
 
 **Not yet true** (M0 work): most commands in `AGENTS.md`, branch protection beyond the old classic rule.
 
 **Next**
-- M0, in this order: the two Vulkan spikes (#11, #12), which retire the biggest risk; gates and CI (#5–#9) in between
-- Install the Vulkan SDK before the spikes (#11)
+- M0: the CI rendering spike (#12, ADR 0015), then gates and CI (#5–#9), golden-image harness (#13), Vulkan launcher (#14)
