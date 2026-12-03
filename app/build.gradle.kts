@@ -16,5 +16,6 @@ application {
         // GLFW must own the process's main thread on macOS.
         if (System.getProperty("os.name").lowercase().contains("mac")) add("-XstartOnFirstThread")
         add("--enable-native-access=ALL-UNNAMED")
+        add("--sun-misc-unsafe-memory-access=allow") // LWJGL 3.4 still uses sun.misc.Unsafe
     }
 }
