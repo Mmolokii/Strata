@@ -8,7 +8,7 @@ Strata is a voxel sandbox in Java and Vulkan whose worlds are grown by simulatin
 
 > **M0 in progress.** The commands below are the target set; the issue that adds each one updates this section. Today `./gradlew build`, `./gradlew :app:run` (prints the version) and `./gradlew :atlas:run` work.
 
-Requires macOS 15+ on Apple silicon (primary), JDK 25 (Temurin), and Vulkan from Homebrew (no LunarG installer needed). `mesa` adds the KosmicKrisp and lavapipe drivers ([ADR 0007](docs/adr/0007-macos-vulkan-driver-and-feature-baseline.md)).
+Requires macOS 15+ on Apple silicon (primary), JDK 25 (Temurin), and Vulkan from Homebrew (no LunarG installer needed). `mesa` adds the KosmicKrisp and lavapipe drivers ([ADR 0007](docs/adr/0007-macos-vulkan-driver-and-feature-baseline.md)); golden images are approved on lavapipe ([ADR 0015](docs/adr/0015-headless-vulkan-in-ci-with-lavapipe.md)). `shaderc` provides `glslc`, which the build needs to compile shaders.
 
 ```bash
 brew install --cask temurin@25
@@ -36,6 +36,7 @@ scripts/ci-local.sh
 | Golden-image tests (needs a Vulkan device or lavapipe) | `./gradlew renderTest` |
 | Determinism hashes | `./gradlew :world:determinismTest` |
 | Benchmarks | `./gradlew :bench:jmh` |
+| Render the spike offscreen and compare with its golden image (approve with `--args=--update`, then look at it) | `VK_DRIVER_FILES=<lvp_icd.json> ./gradlew :render:runOffscreenSpike` ([ADR 0015](docs/adr/0015-headless-vulkan-in-ci-with-lavapipe.md)) |
 | Check Vulkan works on this machine (scripted resize/minimise, fails on validation errors) | `./gradlew :render:runVulkanSpike --args=--script` (add `VK_DRIVER_FILES=<icd.json>` to pick a driver) |
 | Build for another platform (natives) | `./gradlew :app:installDist -Pstrata.natives=linux-x64` (also `macos-arm64`, `macos-x64`, `linux-arm64`, `windows-x64`, `windows-arm64`) |
 | **The whole CI gate, locally** | `scripts/ci-local.sh` |

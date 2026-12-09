@@ -35,9 +35,11 @@ _Last updated: 2026-12-01_ · **Build mode** (no learner tasks)
 
 **#4 Natives per OS** ([#68](https://github.com/Mmolokii/Strata/pull/68)): LWJGL natives chosen from the host OS and CPU, with `-Pstrata.natives=<id>` to build for another platform; `build-logic` has its own tests, run by `./gradlew check`; a render test loads LWJGL's native library; CI builds on macOS and Linux.
 
-**#11 Vulkan on the Mac** (this PR, [ADR 0007](docs/adr/0007-macos-vulkan-driver-and-feature-baseline.md)): a spike clears a swapchain through scripted resize, minimise and restore with zero validation errors or warnings on both MoltenVK 1.4.2 and KosmicKrisp (Mesa 26.3.1) on the author's M4. Decision: develop on MoltenVK, test KosmicKrisp, code to the shared baseline (Vulkan 1.3, dynamic rendering, sync2, descriptor indexing, multi-draw indirect; push constants ≤ 256 bytes). KosmicKrisp alone has `drawIndirectCount`; MoltenVK alone has wireframe fill.
+**#11 Vulkan on the Mac** ([#69](https://github.com/Mmolokii/Strata/pull/69), [ADR 0007](docs/adr/0007-macos-vulkan-driver-and-feature-baseline.md)): a spike clears a swapchain through scripted resize, minimise and restore with zero validation errors or warnings on both MoltenVK 1.4.2 and KosmicKrisp (Mesa 26.3.1) on the author's M4. Decision: develop on MoltenVK, test KosmicKrisp, code to the shared baseline (Vulkan 1.3, dynamic rendering, sync2, descriptor indexing, multi-draw indirect; push constants ≤ 256 bytes). KosmicKrisp alone has `drawIndirectCount`; MoltenVK alone has wireframe fill.
+
+**#12 Vulkan in CI** (this PR, [ADR 0015](docs/adr/0015-headless-vulkan-in-ci-with-lavapipe.md)): a spike renders a triangle with no window, reads it back and compares it with an approved PNG (fails on any channel more than 2/255 off, or any validation warning). A new `render (lavapipe)` CI job runs it on Ubuntu 26.04's lavapipe in 1 min 47 s and matches the image approved on the Mac's lavapipe exactly; MoltenVK and KosmicKrisp match within 1/255. Shaders are GLSL compiled by `glslc` at build time. Decision: lavapipe is the reference, and golden images are approved from its output.
 
 **Not yet true** (M0 work): most commands in `AGENTS.md`, branch protection beyond the old classic rule.
 
 **Next**
-- M0: the CI rendering spike (#12, ADR 0015), then gates and CI (#5–#9), golden-image harness (#13), Vulkan launcher (#14)
+- M0: gates and CI (#5–#9), golden-image harness (#13), Vulkan launcher (#14)
