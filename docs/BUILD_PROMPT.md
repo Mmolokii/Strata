@@ -209,7 +209,7 @@ Each milestone is one or more PRs and ends with a **done when** exit test. Estim
 - CI on macOS and Linux runners; `scripts/ci-local.sh` runs the same `run:` lines as `ci.yml`; security workflows (CodeQL for Java and Actions, dependency review, zizmor, Gradle wrapper validation); Dependabot; PR hygiene and label sync workflows
 - Branch protection ruleset on `main` (squash only, required checks, no bypass), `develop` retired, private vulnerability reporting on
 - **Spike:** Vulkan on the Mac (MoltenVK vs KosmicKrisp): a window that clears through a swapchain with validation layers on, resize handled → ADR 0007
-- **Spike:** headless Vulkan in CI with lavapipe: render an offscreen image and compare it with an approved image → golden-image test harness
+- **Spike:** headless Vulkan in CI with lavapipe: render an offscreen image and compare it with an approved image → ADR 0015 and the golden-image test harness
 - **Done when:** `scripts/ci-local.sh` passes locally, CI is green on macOS and Linux, `./gradlew :app:run` opens a Vulkan window on the Mac, and a golden-image test passes on CI.
 
 ### Phase 1 · Deep Time → v0.1 "Atlas"

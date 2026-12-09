@@ -1,0 +1,47 @@
+# Spike #11 run on moltenvk
+# Apple M4, macOS 27.2.1 (26B131), Temurin 25.0.5.1, LWJGL 3.4.3, Vulkan loader + validation layers 1.4.363 (Homebrew)
+# VK_DRIVER_FILES=<moltenvk ICD> ./gradlew :render:runVulkanSpike --args=--script
+
+instance layers: [VK_LAYER_KHRONOS_validation], extensions: [VK_KHR_surface, VK_EXT_metal_surface, VK_EXT_debug_utils, VK_KHR_portability_enumeration]
+---- device report ----
+device                                           Apple M4
+driver                                           MoltenVK 1.4.2
+api version                                      1.3.357
+conformance version                              1.4.4.0
+portability subset (non-conformant parts)        true
+queue family (graphics+present)                  0
+compute on that family                           true
+1.3 dynamicRendering                             true
+1.3 synchronization2                             true
+1.3 maintenance4                                 true
+1.2 descriptorIndexing                           true
+1.2 runtimeDescriptorArray                       true
+1.2 descriptorBindingPartiallyBound              true
+1.2 shaderSampledImageArrayNonUniformIndexing    true
+1.2 bufferDeviceAddress                          true
+1.2 timelineSemaphore                            true
+1.2 drawIndirectCount                            false
+multiDrawIndirect                                true
+drawIndirectFirstInstance                        true
+shaderInt64                                      true
+geometryShader                                   false
+fillModeNonSolid                                 true
+VK_EXT_mesh_shader                               false
+maxDrawIndirectCount                             1073741824
+maxComputeWorkGroupInvocations                   1024
+maxStorageBufferRange                            4294967295
+maxPushConstantsSize                             4096
+maxBoundDescriptorSets                           8
+maxPerStageDescriptorSampledImages               256
+maxImageArrayLayers                              2048
+maxImageDimension2D                              16384
+device extensions                                130
+-----------------------
+script t=1,0s step 0
+script t=2,0s step 1
+script t=3,8s step 2
+script t=4,4s step 3
+script t=5,0s step 4
+script t=7,5s step 5
+
+frames drawn: 269, swapchain recreations: 3, waits while minimised: 1, validation errors+warnings: 0
