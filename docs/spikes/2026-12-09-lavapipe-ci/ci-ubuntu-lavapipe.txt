@@ -1,0 +1,30 @@
+GitHub Actions run 48393546720, job "render (lavapipe)", 2026-12-09 (excerpt of the job log)
+
+--- runner
+Version: 20261111.635
+Image: ubuntu-26.04
+Version: 20261129.15.1
+Version: 25.0.5+2
+
+--- apt-get install
+Setting up vulkan-validationlayers:amd64 (1.4.341.0-1) ...
+Setting up glslc (2026.1-1) ...
+Setting up mesa-vulkan-drivers:amd64 (26.2.4-1ubuntu1~26.04.1) ...
+
+--- vulkaninfo --summary (VK_DRIVER_FILES = lavapipe)
+Vulkan Instance Version: 1.4.341
+VK_LAYER_KHRONOS_validation Khronos Validation Layer                                     1.4.341  version 1
+	apiVersion         = 1.4.354
+	driverVersion      = 26.2.4
+	deviceType         = PHYSICAL_DEVICE_TYPE_CPU
+	deviceName         = llvmpipe (LLVM 22.1.2, 256 bits)
+	driverID           = DRIVER_ID_MESA_LLVMPIPE
+	driverName         = llvmpipe
+	driverInfo         = Mesa 26.2.4-1ubuntu1~26.04.1 (LLVM 22.1.2)
+	conformanceVersion = 1.3.1.1
+
+--- ./gradlew :render:runOffscreenSpike --no-daemon
+device: llvmpipe (LLVM 22.1.2, 256 bits), driver: llvmpipe Mesa 26.2.4-1ubuntu1~26.04.1 (LLVM 22.1.2)
+rendered 256x256 in 1471 ms (instance to readback)
+match: 0 pixels differ by more than 2; largest channel difference 0
+BUILD SUCCESSFUL in 1m 23s

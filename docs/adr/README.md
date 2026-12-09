@@ -17,7 +17,6 @@ Numbers are assigned in order. Before taking a number, check the reserved list. 
 | 0012 | Renderer architecture: frame graph, memory allocation, descriptors, pipelines | M7 |
 | 0013 | Original texture and art pipeline | M10 |
 | 0014 | Network transport and protocol (Netty vs NIO, message schema) | M12 |
-| 0015 | Headless Vulkan rendering in CI (lavapipe) and the golden-image setup | M0 |
 
 ## Index
 
@@ -30,3 +29,4 @@ Numbers are assigned in order. Before taking a number, check the reserved list. 
 | [0005](0005-deterministic-world-generation.md) | Deterministic world generation, enforced by cross-OS hash tests | Accepted |
 | [0006](0006-build-and-quality-gates.md) | Gradle multi-module build with convention plugins and enforced quality gates | Accepted |
 | [0007](0007-macos-vulkan-driver-and-feature-baseline.md) | macOS: develop on MoltenVK, test KosmicKrisp, code to the feature set both share | Accepted |
+| [0015](0015-headless-vulkan-in-ci-with-lavapipe.md) | Golden images render on Mesa's lavapipe in CI and are approved from its output | Accepted |
