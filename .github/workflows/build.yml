@@ -60,7 +60,8 @@ jobs:
   # Spike #12 (ADR 0015): render with no GPU on lavapipe and compare with the approved image.
   render-lavapipe:
     name: render (lavapipe)
-    runs-on: ubuntu-latest
+    # Pinned: the image's Mesa is the reference driver for golden images (ADR 0015).
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
       - name: Checkout
