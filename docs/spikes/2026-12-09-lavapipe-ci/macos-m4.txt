@@ -1,0 +1,17 @@
+Apple M4, macOS 27.2.1, openjdk version "25.0.5.1" 2026-11-17 LTS, 2026-12-09
+Golden image approved on lavapipe here, then compared on each driver.
+
+--- VK_DRIVER_FILES=/opt/homebrew/Cellar/mesa/26.3.1/share/vulkan/icd.d/lvp_icd.aarch64.json ./gradlew :render:runOffscreenSpike
+device: llvmpipe (LLVM 23.1.6, 128 bits), driver: llvmpipe Mesa 26.3.1 (LLVM 23.1.6)
+rendered 256x256 in 630 ms (instance to readback)
+match: 0 pixels differ by more than 2; largest channel difference 0
+
+--- VK_DRIVER_FILES=/opt/homebrew/etc/vulkan/icd.d/MoltenVK_icd.json ./gradlew :render:runOffscreenSpike
+device: Apple M4, driver: MoltenVK 1.4.2
+rendered 256x256 in 227 ms (instance to readback)
+match: 0 pixels differ by more than 2; largest channel difference 1
+
+--- VK_DRIVER_FILES=/opt/homebrew/Cellar/mesa/26.3.1/share/vulkan/icd.d/kosmickrisp_mesa_icd.aarch64.json ./gradlew :render:runOffscreenSpike
+device: Apple M4, driver: KosmicKrisp Mesa 26.3.1
+rendered 256x256 in 350 ms (instance to readback)
+match: 0 pixels differ by more than 2; largest channel difference 1
