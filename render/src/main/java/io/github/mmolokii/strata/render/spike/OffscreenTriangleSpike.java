@@ -20,8 +20,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.TreeSet;
 import javax.imageio.ImageIO;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
@@ -51,12 +53,25 @@ public final class OffscreenTriangleSpike {
             VK_FORMAT_R8G8B8A8_UNORM; // linear, so pixel values are exactly what the shader wrote
 
     private final List<String> validationMessages = new ArrayList<>();
+
+    // Set in stages while rendering starts up; only cleanup() can see them unset, and it checks.
+    @SuppressWarnings("NullAway.Init")
     private VkDebugUtilsMessengerCallbackEXT debugCallback;
+
+    @SuppressWarnings("NullAway.Init")
     private VkInstance instance;
+
     private long debugMessenger = VK_NULL_HANDLE;
+
+    @SuppressWarnings("NullAway.Init")
     private VkPhysicalDevice physicalDevice;
+
+    @SuppressWarnings("NullAway.Init")
     private VkDevice device;
+
+    @SuppressWarnings("NullAway.Init")
     private VkQueue queue;
+
     private int queueFamily = -1;
 
     private OffscreenTriangleSpike() {}
@@ -101,8 +116,11 @@ public final class OffscreenTriangleSpike {
         System.out.println(result);
         if (!result.matches()) {
             ImageIO.write(expected, "png", out.resolve("expected.png").toFile());
-            ImageIO.write(result.diff(), "png", out.resolve("diff.png").toFile());
-            System.out.println("mismatch: expected.png, actual.png and diff.png are in " + out);
+            BufferedImage diff = result.diff();
+            if (diff != null) { // null when the sizes differ, so there is nothing to overlay
+                ImageIO.write(diff, "png", out.resolve("diff.png").toFile());
+            }
+            System.out.println("mismatch: images are in " + out);
             status = 1;
         }
         System.exit(status);
@@ -149,7 +167,10 @@ public final class OffscreenTriangleSpike {
     }
 
     record Comparison(
-            boolean matches, int differingPixels, int maxChannelDelta, BufferedImage diff) {
+            boolean matches,
+            int differingPixels,
+            int maxChannelDelta,
+            @Nullable BufferedImage diff) {
         @Override
         public String toString() {
             if (differingPixels < 0) {
@@ -633,7 +654,7 @@ public final class OffscreenTriangleSpike {
             vkEnumerateDeviceExtensionProperties(physicalDevice, (String) null, count, null);
             VkExtensionProperties.Buffer exts = VkExtensionProperties.malloc(count.get(0), stack);
             vkEnumerateDeviceExtensionProperties(physicalDevice, (String) null, count, exts);
-            TreeSet<String> available = new TreeSet<>();
+            Set<String> available = new TreeSet<>();
             exts.forEach(e -> available.add(e.extensionNameString()));
             if (available.contains(VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME)) {
                 extensions.add(VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME);
@@ -665,9 +686,9 @@ public final class OffscreenTriangleSpike {
         }
     }
 
-    private static TreeSet<String> names(MemoryStack stack, boolean layers) {
+    private static Set<String> names(MemoryStack stack, boolean layers) {
         IntBuffer count = stack.mallocInt(1);
-        TreeSet<String> names = new TreeSet<>();
+        Set<String> names = new TreeSet<>();
         if (layers) {
             vkEnumerateInstanceLayerProperties(count, null);
             VkLayerProperties.Buffer props = VkLayerProperties.malloc(count.get(0), stack);

@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeSet;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.glfw.GLFWErrorCallback;
@@ -56,13 +57,26 @@ public final class VulkanClearSpike {
     private int minimisedWaits;
     private long framesDrawn;
 
+    // Set in stages while rendering starts up; only cleanup() can see them unset, and it checks.
+    @SuppressWarnings("NullAway.Init")
     private VkInstance instance;
+
     private long debugMessenger = VK_NULL_HANDLE;
+
+    @SuppressWarnings("NullAway.Init")
     private VkDebugUtilsMessengerCallbackEXT debugCallback;
+
     private long surface = VK_NULL_HANDLE;
+
+    @SuppressWarnings("NullAway.Init")
     private VkPhysicalDevice physicalDevice;
+
+    @SuppressWarnings("NullAway.Init")
     private VkDevice device;
+
     private int queueFamily = -1;
+
+    @SuppressWarnings("NullAway.Init")
     private VkQueue queue;
 
     private long swapchain = VK_NULL_HANDLE;
@@ -298,7 +312,7 @@ public final class VulkanClearSpike {
             vkGetPhysicalDeviceFeatures2(physicalDevice, features2);
             VkPhysicalDeviceFeatures core = features2.features();
 
-            TreeSet<String> extensions = deviceExtensions(physicalDevice);
+            Set<String> extensions = deviceExtensions(physicalDevice);
             int api = props.apiVersion();
             VkConformanceVersion conformance = driver.conformanceVersion();
 
@@ -797,37 +811,37 @@ public final class VulkanClearSpike {
         }
     }
 
-    private static TreeSet<String> availableInstanceLayers() {
+    private static Set<String> availableInstanceLayers() {
         try (MemoryStack stack = stackPush()) {
             IntBuffer count = stack.mallocInt(1);
             vkEnumerateInstanceLayerProperties(count, null);
             VkLayerProperties.Buffer layers = VkLayerProperties.malloc(count.get(0), stack);
             vkEnumerateInstanceLayerProperties(count, layers);
-            TreeSet<String> names = new TreeSet<>();
+            Set<String> names = new TreeSet<>();
             layers.forEach(l -> names.add(l.layerNameString()));
             return names;
         }
     }
 
-    private static TreeSet<String> availableInstanceExtensions() {
+    private static Set<String> availableInstanceExtensions() {
         try (MemoryStack stack = stackPush()) {
             IntBuffer count = stack.mallocInt(1);
             vkEnumerateInstanceExtensionProperties((String) null, count, null);
             VkExtensionProperties.Buffer exts = VkExtensionProperties.malloc(count.get(0), stack);
             vkEnumerateInstanceExtensionProperties((String) null, count, exts);
-            TreeSet<String> names = new TreeSet<>();
+            Set<String> names = new TreeSet<>();
             exts.forEach(e -> names.add(e.extensionNameString()));
             return names;
         }
     }
 
-    private static TreeSet<String> deviceExtensions(VkPhysicalDevice device) {
+    private static Set<String> deviceExtensions(VkPhysicalDevice device) {
         try (MemoryStack stack = stackPush()) {
             IntBuffer count = stack.mallocInt(1);
             vkEnumerateDeviceExtensionProperties(device, (String) null, count, null);
             VkExtensionProperties.Buffer exts = VkExtensionProperties.malloc(count.get(0), stack);
             vkEnumerateDeviceExtensionProperties(device, (String) null, count, exts);
-            TreeSet<String> names = new TreeSet<>();
+            Set<String> names = new TreeSet<>();
             exts.forEach(e -> names.add(e.extensionNameString()));
             return names;
         }
