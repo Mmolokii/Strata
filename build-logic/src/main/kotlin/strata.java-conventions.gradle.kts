@@ -1,6 +1,7 @@
-// Every Strata module: Java 25, JUnit Platform, and versions from the catalog.
+// Every Strata module: Java 25, formatting, JUnit Platform, and versions from the catalog.
 plugins {
     java
+    id("com.diffplug.spotless")
 }
 
 val libs = the<VersionCatalogsExtension>().named("libs")
@@ -9,6 +10,14 @@ val javaVersion = libs.findVersion("java").get().requiredVersion.toInt()
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(javaVersion)
+    }
+}
+
+spotless {
+    java {
+        target("src/*/java/**/*.java")
+        // AOSP is google-java-format with 4-space indents, matching .editorconfig.
+        googleJavaFormat(libs.findVersion("google-java-format").get().requiredVersion).aosp()
     }
 }
 

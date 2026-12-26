@@ -3,6 +3,8 @@ plugins {
 }
 
 dependencies {
+    implementation(libs.spotless.plugin)
+
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.platform.launcher)
