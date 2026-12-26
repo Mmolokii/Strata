@@ -1,4 +1,5 @@
 /**
- * The authoritative world and its fixed-rate tick. Runs in-process for single-player, standalone from Phase 3. Headless.
+ * The authoritative world and its fixed-rate tick. Runs in-process for single-player, standalone
+ * from Phase 3. Headless.
  */
 package io.github.mmolokii.strata.server;

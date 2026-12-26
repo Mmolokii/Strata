@@ -9,13 +9,19 @@ class StrataVersionTest {
 
     @Test
     void versionComesFromTheBuild() {
-        assertTrue(StrataVersion.version().matches("\\d+\\.\\d+\\.\\d+(-SNAPSHOT)?"), StrataVersion.version());
+        assertTrue(
+                StrataVersion.version().matches("\\d+\\.\\d+\\.\\d+(-SNAPSHOT)?"),
+                StrataVersion.version());
     }
 
     @Test
     void describeNamesVersionAndGenerator() {
         assertEquals(
-                "Strata " + StrataVersion.version() + " (generator " + StrataVersion.GENERATOR_VERSION + ")",
+                "Strata "
+                        + StrataVersion.version()
+                        + " (generator "
+                        + StrataVersion.GENERATOR_VERSION
+                        + ")",
                 StrataVersion.describe());
     }
 }

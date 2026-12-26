@@ -46,12 +46,15 @@ class OffscreenTriangleSpikeTest {
 
     @Test
     void alphaCounts() {
-        assertFalse(OffscreenTriangleSpike.compare(filled(0xFF336699), filled(0x80336699)).matches());
+        assertFalse(
+                OffscreenTriangleSpike.compare(filled(0xFF336699), filled(0x80336699)).matches());
     }
 
     @Test
     void differentSizesFail() {
-        var result = OffscreenTriangleSpike.compare(filled(0), new BufferedImage(2, 2, BufferedImage.TYPE_INT_ARGB));
+        var result =
+                OffscreenTriangleSpike.compare(
+                        filled(0), new BufferedImage(2, 2, BufferedImage.TYPE_INT_ARGB));
         assertFalse(result.matches());
     }
 }

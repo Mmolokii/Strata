@@ -1,8 +1,7 @@
 package io.github.mmolokii.strata.geology;
 
-import java.util.List;
-
 import io.github.mmolokii.strata.core.CoreModule;
+import java.util.List;
 
 /**
  * Placeholder from the module restructure (#3): names this module and the modules it builds on.

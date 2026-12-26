@@ -13,8 +13,13 @@ class StrataMainTest {
     @Test
     void versionFlagPrintsOnlyTheVersion() {
         ByteArrayOutputStream buffer = new ByteArrayOutputStream();
-        int status = StrataMain.run(new String[] {"--version"}, new PrintStream(buffer, true, StandardCharsets.UTF_8));
+        int status =
+                StrataMain.run(
+                        new String[] {"--version"},
+                        new PrintStream(buffer, true, StandardCharsets.UTF_8));
         assertEquals(0, status);
-        assertEquals(StrataVersion.describe() + System.lineSeparator(), buffer.toString(StandardCharsets.UTF_8));
+        assertEquals(
+                StrataVersion.describe() + System.lineSeparator(),
+                buffer.toString(StandardCharsets.UTF_8));
     }
 }

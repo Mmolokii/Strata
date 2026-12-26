@@ -28,23 +28,27 @@ import org.lwjgl.system.MemoryUtil;
 import org.lwjgl.vulkan.*;
 
 /**
- * Spike for #12: render a frame with no window and no GPU (lavapipe in CI), read it back, and compare it with an
- * approved image.
+ * Spike for #12: render a frame with no window and no GPU (lavapipe in CI), read it back, and
+ * compare it with an approved image.
  *
- * <p>Usage: {@code OffscreenTriangleSpike --out <dir> --golden <png> [--update]}. Writes {@code actual.png}, and on a
- * mismatch {@code expected.png} and {@code diff.png}, to {@code --out}. Exit codes: 0 match, 1 mismatch or validation
- * problem, 2 no golden image (run with {@code --update} to create one, then look at it before committing).
+ * <p>Usage: {@code OffscreenTriangleSpike --out <dir> --golden <png> [--update]}. Writes {@code
+ * actual.png}, and on a mismatch {@code expected.png} and {@code diff.png}, to {@code --out}. Exit
+ * codes: 0 match, 1 mismatch or validation problem, 2 no golden image (run with {@code --update} to
+ * create one, then look at it before committing).
  *
- * <p>Throwaway by design: #13 turns what survives into the golden-image harness, then this class goes.
+ * <p>Throwaway by design: #13 turns what survives into the golden-image harness, then this class
+ * goes.
  */
 public final class OffscreenTriangleSpike {
 
     static final int SIZE = 256;
+
     /** Largest per-channel difference that still counts as the same pixel. */
     static final int CHANNEL_TOLERANCE = 2;
 
     private static final String VALIDATION_LAYER = "VK_LAYER_KHRONOS_validation";
-    private static final int FORMAT = VK_FORMAT_R8G8B8A8_UNORM; // linear, so pixel values are exactly what the shader wrote
+    private static final int FORMAT =
+            VK_FORMAT_R8G8B8A8_UNORM; // linear, so pixel values are exactly what the shader wrote
 
     private final List<String> validationMessages = new ArrayList<>();
     private VkDebugUtilsMessengerCallbackEXT debugCallback;
@@ -88,7 +92,8 @@ public final class OffscreenTriangleSpike {
             System.exit(status);
         }
         if (!Files.exists(golden)) {
-            System.out.println("no golden image at " + golden + "; run with --update to create one");
+            System.out.println(
+                    "no golden image at " + golden + "; run with --update to create one");
             System.exit(2);
         }
         BufferedImage expected = ImageIO.read(golden.toFile());
@@ -103,12 +108,18 @@ public final class OffscreenTriangleSpike {
         System.exit(status);
     }
 
-    /** Per-pixel comparison: a pixel differs if any channel is more than {@link #CHANNEL_TOLERANCE} apart. */
+    /**
+     * Per-pixel comparison: a pixel differs if any channel is more than {@link #CHANNEL_TOLERANCE}
+     * apart.
+     */
     static Comparison compare(BufferedImage expected, BufferedImage actual) {
-        if (expected.getWidth() != actual.getWidth() || expected.getHeight() != actual.getHeight()) {
+        if (expected.getWidth() != actual.getWidth()
+                || expected.getHeight() != actual.getHeight()) {
             return new Comparison(false, -1, -1, null);
         }
-        BufferedImage diff = new BufferedImage(expected.getWidth(), expected.getHeight(), BufferedImage.TYPE_INT_RGB);
+        BufferedImage diff =
+                new BufferedImage(
+                        expected.getWidth(), expected.getHeight(), BufferedImage.TYPE_INT_RGB);
         int differing = 0;
         int maxDelta = 0;
         for (int y = 0; y < expected.getHeight(); y++) {
@@ -117,14 +128,19 @@ public final class OffscreenTriangleSpike {
                 int b = actual.getRGB(x, y);
                 int delta = 0;
                 for (int shift = 0; shift <= 24; shift += 8) {
-                    delta = Math.max(delta, Math.abs(((a >>> shift) & 0xFF) - ((b >>> shift) & 0xFF)));
+                    delta =
+                            Math.max(
+                                    delta,
+                                    Math.abs(((a >>> shift) & 0xFF) - ((b >>> shift) & 0xFF)));
                 }
                 maxDelta = Math.max(maxDelta, delta);
                 if (delta > CHANNEL_TOLERANCE) {
                     differing++;
                     diff.setRGB(x, y, 0xFF00FF); // magenta marks a differing pixel
                 } else {
-                    int grey = ((a >>> 16 & 0xFF) + (a >>> 8 & 0xFF) + (a & 0xFF)) / 12; // dimmed copy for context
+                    int grey =
+                            ((a >>> 16 & 0xFF) + (a >>> 8 & 0xFF) + (a & 0xFF))
+                                    / 12; // dimmed copy for context
                     diff.setRGB(x, y, grey << 16 | grey << 8 | grey);
                 }
             }
@@ -132,7 +148,8 @@ public final class OffscreenTriangleSpike {
         return new Comparison(differing == 0, differing, maxDelta, diff);
     }
 
-    record Comparison(boolean matches, int differingPixels, int maxChannelDelta, BufferedImage diff) {
+    record Comparison(
+            boolean matches, int differingPixels, int maxChannelDelta, BufferedImage diff) {
         @Override
         public String toString() {
             if (differingPixels < 0) {
@@ -140,7 +157,10 @@ public final class OffscreenTriangleSpike {
             }
             return String.format(
                     "%s: %d pixels differ by more than %d; largest channel difference %d",
-                    matches ? "match" : "MISMATCH", differingPixels, CHANNEL_TOLERANCE, maxChannelDelta);
+                    matches ? "match" : "MISMATCH",
+                    differingPixels,
+                    CHANNEL_TOLERANCE,
+                    maxChannelDelta);
         }
     }
 
@@ -154,17 +174,20 @@ public final class OffscreenTriangleSpike {
             LongBuffer handle = stack.mallocLong(1);
 
             // Colour target, and a host-visible buffer to read it back into.
-            VkImageCreateInfo imageInfo = VkImageCreateInfo.calloc(stack)
-                    .sType$Default()
-                    .imageType(VK_IMAGE_TYPE_2D)
-                    .format(FORMAT)
-                    .extent(e -> e.set(SIZE, SIZE, 1))
-                    .mipLevels(1)
-                    .arrayLayers(1)
-                    .samples(VK_SAMPLE_COUNT_1_BIT)
-                    .tiling(VK_IMAGE_TILING_OPTIMAL)
-                    .usage(VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT)
-                    .initialLayout(VK_IMAGE_LAYOUT_UNDEFINED);
+            VkImageCreateInfo imageInfo =
+                    VkImageCreateInfo.calloc(stack)
+                            .sType$Default()
+                            .imageType(VK_IMAGE_TYPE_2D)
+                            .format(FORMAT)
+                            .extent(e -> e.set(SIZE, SIZE, 1))
+                            .mipLevels(1)
+                            .arrayLayers(1)
+                            .samples(VK_SAMPLE_COUNT_1_BIT)
+                            .tiling(VK_IMAGE_TILING_OPTIMAL)
+                            .usage(
+                                    VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT
+                                            | VK_IMAGE_USAGE_TRANSFER_SRC_BIT)
+                            .initialLayout(VK_IMAGE_LAYOUT_UNDEFINED);
             check(vkCreateImage(device, imageInfo, null, handle), "vkCreateImage");
             long image = handle.get(0);
             VkMemoryRequirements imageReq = VkMemoryRequirements.malloc(stack);
@@ -172,57 +195,88 @@ public final class OffscreenTriangleSpike {
             long imageMemory = allocate(stack, imageReq, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
             check(vkBindImageMemory(device, image, imageMemory, 0), "vkBindImageMemory");
 
-            VkImageViewCreateInfo viewInfo = VkImageViewCreateInfo.calloc(stack)
-                    .sType$Default()
-                    .image(image)
-                    .viewType(VK_IMAGE_VIEW_TYPE_2D)
-                    .format(FORMAT)
-                    .subresourceRange(r -> r.aspectMask(VK_IMAGE_ASPECT_COLOR_BIT).levelCount(1).layerCount(1));
+            VkImageViewCreateInfo viewInfo =
+                    VkImageViewCreateInfo.calloc(stack)
+                            .sType$Default()
+                            .image(image)
+                            .viewType(VK_IMAGE_VIEW_TYPE_2D)
+                            .format(FORMAT)
+                            .subresourceRange(r ->
+                                    r.aspectMask(VK_IMAGE_ASPECT_COLOR_BIT)
+                                            .levelCount(1)
+                                            .layerCount(1));
             check(vkCreateImageView(device, viewInfo, null, handle), "vkCreateImageView");
             long view = handle.get(0);
 
             long bufferSize = (long) SIZE * SIZE * 4;
-            VkBufferCreateInfo bufferInfo = VkBufferCreateInfo.calloc(stack)
-                    .sType$Default()
-                    .size(bufferSize)
-                    .usage(VK_BUFFER_USAGE_TRANSFER_DST_BIT)
-                    .sharingMode(VK_SHARING_MODE_EXCLUSIVE);
+            VkBufferCreateInfo bufferInfo =
+                    VkBufferCreateInfo.calloc(stack)
+                            .sType$Default()
+                            .size(bufferSize)
+                            .usage(VK_BUFFER_USAGE_TRANSFER_DST_BIT)
+                            .sharingMode(VK_SHARING_MODE_EXCLUSIVE);
             check(vkCreateBuffer(device, bufferInfo, null, handle), "vkCreateBuffer");
             long buffer = handle.get(0);
             VkMemoryRequirements bufferReq = VkMemoryRequirements.malloc(stack);
             vkGetBufferMemoryRequirements(device, buffer, bufferReq);
-            long bufferMemory = allocate(stack, bufferReq,
-                    VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
+            long bufferMemory =
+                    allocate(
+                            stack,
+                            bufferReq,
+                            VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT
+                                    | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
             check(vkBindBufferMemory(device, buffer, bufferMemory, 0), "vkBindBufferMemory");
 
             // Pipeline: no vertex input, dynamic rendering into FORMAT.
             long vert = shaderModule(stack, "/shaders/spike/triangle.vert.spv");
             long frag = shaderModule(stack, "/shaders/spike/triangle.frag.spv");
-            check(vkCreatePipelineLayout(device, VkPipelineLayoutCreateInfo.calloc(stack).sType$Default(), null, handle),
+            check(
+                    vkCreatePipelineLayout(
+                            device,
+                            VkPipelineLayoutCreateInfo.calloc(stack).sType$Default(),
+                            null,
+                            handle),
                     "vkCreatePipelineLayout");
             long layout = handle.get(0);
             long pipeline = createPipeline(stack, layout, vert, frag);
 
             // Record: clear, draw, then copy to the buffer.
             VkCommandPoolCreateInfo poolInfo =
-                    VkCommandPoolCreateInfo.calloc(stack).sType$Default().queueFamilyIndex(queueFamily);
+                    VkCommandPoolCreateInfo.calloc(stack)
+                            .sType$Default()
+                            .queueFamilyIndex(queueFamily);
             check(vkCreateCommandPool(device, poolInfo, null, handle), "vkCreateCommandPool");
             long pool = handle.get(0);
             PointerBuffer cb = stack.mallocPointer(1);
-            check(vkAllocateCommandBuffers(device, VkCommandBufferAllocateInfo.calloc(stack)
-                    .sType$Default()
-                    .commandPool(pool)
-                    .level(VK_COMMAND_BUFFER_LEVEL_PRIMARY)
-                    .commandBufferCount(1), cb), "vkAllocateCommandBuffers");
+            check(
+                    vkAllocateCommandBuffers(
+                            device,
+                            VkCommandBufferAllocateInfo.calloc(stack)
+                                    .sType$Default()
+                                    .commandPool(pool)
+                                    .level(VK_COMMAND_BUFFER_LEVEL_PRIMARY)
+                                    .commandBufferCount(1),
+                            cb),
+                    "vkAllocateCommandBuffers");
             VkCommandBuffer cmd = new VkCommandBuffer(cb.get(0), device);
-            check(vkBeginCommandBuffer(cmd, VkCommandBufferBeginInfo.calloc(stack)
-                    .sType$Default()
-                    .flags(VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT)), "vkBeginCommandBuffer");
+            check(
+                    vkBeginCommandBuffer(
+                            cmd,
+                            VkCommandBufferBeginInfo.calloc(stack)
+                                    .sType$Default()
+                                    .flags(VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT)),
+                    "vkBeginCommandBuffer");
 
-            imageBarrier(stack, cmd, image,
-                    VK_PIPELINE_STAGE_2_NONE, 0,
-                    VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT, VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
-                    VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
+            imageBarrier(
+                    stack,
+                    cmd,
+                    image,
+                    VK_PIPELINE_STAGE_2_NONE,
+                    0,
+                    VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+                    VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
+                    VK_IMAGE_LAYOUT_UNDEFINED,
+                    VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
             VkClearValue clear = VkClearValue.calloc(stack);
             clear.color().float32(0, 0.0f).float32(1, 0.0f).float32(2, 0.0f).float32(3, 1.0f);
             VkRenderingAttachmentInfo.Buffer color = VkRenderingAttachmentInfo.calloc(1, stack);
@@ -233,24 +287,33 @@ public final class OffscreenTriangleSpike {
                     .loadOp(VK_ATTACHMENT_LOAD_OP_CLEAR)
                     .storeOp(VK_ATTACHMENT_STORE_OP_STORE)
                     .clearValue(clear);
-            vkCmdBeginRendering(cmd, VkRenderingInfo.calloc(stack)
-                    .sType$Default()
-                    .renderArea(a -> a.extent().set(SIZE, SIZE))
-                    .layerCount(1)
-                    .pColorAttachments(color));
+            vkCmdBeginRendering(
+                    cmd,
+                    VkRenderingInfo.calloc(stack)
+                            .sType$Default()
+                            .renderArea(a -> a.extent().set(SIZE, SIZE))
+                            .layerCount(1)
+                            .pColorAttachments(color));
             vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline);
             vkCmdDraw(cmd, 3, 1, 0, 0);
             vkCmdEndRendering(cmd);
 
-            imageBarrier(stack, cmd, image,
-                    VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT, VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
-                    VK_PIPELINE_STAGE_2_COPY_BIT, VK_ACCESS_2_TRANSFER_READ_BIT,
-                    VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
+            imageBarrier(
+                    stack,
+                    cmd,
+                    image,
+                    VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+                    VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
+                    VK_PIPELINE_STAGE_2_COPY_BIT,
+                    VK_ACCESS_2_TRANSFER_READ_BIT,
+                    VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+                    VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
             VkBufferImageCopy.Buffer region = VkBufferImageCopy.calloc(1, stack);
             region.get(0)
                     .imageSubresource(s -> s.aspectMask(VK_IMAGE_ASPECT_COLOR_BIT).layerCount(1))
                     .imageExtent(e -> e.set(SIZE, SIZE, 1));
-            vkCmdCopyImageToBuffer(cmd, image, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, buffer, region);
+            vkCmdCopyImageToBuffer(
+                    cmd, image, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, buffer, region);
             VkBufferMemoryBarrier2.Buffer toHost = VkBufferMemoryBarrier2.calloc(1, stack);
             toHost.get(0)
                     .sType$Default()
@@ -262,10 +325,15 @@ public final class OffscreenTriangleSpike {
                     .dstQueueFamilyIndex(VK_QUEUE_FAMILY_IGNORED)
                     .buffer(buffer)
                     .size(VK_WHOLE_SIZE);
-            vkCmdPipelineBarrier2(cmd, VkDependencyInfo.calloc(stack).sType$Default().pBufferMemoryBarriers(toHost));
+            vkCmdPipelineBarrier2(
+                    cmd,
+                    VkDependencyInfo.calloc(stack).sType$Default().pBufferMemoryBarriers(toHost));
             check(vkEndCommandBuffer(cmd), "vkEndCommandBuffer");
 
-            check(vkCreateFence(device, VkFenceCreateInfo.calloc(stack).sType$Default(), null, handle), "vkCreateFence");
+            check(
+                    vkCreateFence(
+                            device, VkFenceCreateInfo.calloc(stack).sType$Default(), null, handle),
+                    "vkCreateFence");
             long fence = handle.get(0);
             VkCommandBufferSubmitInfo.Buffer cmds = VkCommandBufferSubmitInfo.calloc(1, stack);
             cmds.get(0).sType$Default().commandBuffer(cmd);
@@ -306,53 +374,76 @@ public final class OffscreenTriangleSpike {
     }
 
     private long createPipeline(MemoryStack stack, long layout, long vert, long frag) {
-        VkPipelineShaderStageCreateInfo.Buffer stages = VkPipelineShaderStageCreateInfo.calloc(2, stack);
-        stages.get(0).sType$Default().stage(VK_SHADER_STAGE_VERTEX_BIT).module(vert).pName(stack.UTF8("main"));
-        stages.get(1).sType$Default().stage(VK_SHADER_STAGE_FRAGMENT_BIT).module(frag).pName(stack.UTF8("main"));
+        VkPipelineShaderStageCreateInfo.Buffer stages =
+                VkPipelineShaderStageCreateInfo.calloc(2, stack);
+        stages.get(0)
+                .sType$Default()
+                .stage(VK_SHADER_STAGE_VERTEX_BIT)
+                .module(vert)
+                .pName(stack.UTF8("main"));
+        stages.get(1)
+                .sType$Default()
+                .stage(VK_SHADER_STAGE_FRAGMENT_BIT)
+                .module(frag)
+                .pName(stack.UTF8("main"));
 
         VkViewport.Buffer viewport = VkViewport.calloc(1, stack);
         viewport.get(0).width(SIZE).height(SIZE).maxDepth(1.0f);
         VkRect2D.Buffer scissor = VkRect2D.calloc(1, stack);
         scissor.get(0).extent().set(SIZE, SIZE);
-        VkPipelineColorBlendAttachmentState.Buffer blend = VkPipelineColorBlendAttachmentState.calloc(1, stack);
-        blend.get(0).colorWriteMask(VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT | VK_COLOR_COMPONENT_B_BIT
-                | VK_COLOR_COMPONENT_A_BIT);
+        VkPipelineColorBlendAttachmentState.Buffer blend =
+                VkPipelineColorBlendAttachmentState.calloc(1, stack);
+        blend.get(0)
+                .colorWriteMask(
+                        VK_COLOR_COMPONENT_R_BIT
+                                | VK_COLOR_COMPONENT_G_BIT
+                                | VK_COLOR_COMPONENT_B_BIT
+                                | VK_COLOR_COMPONENT_A_BIT);
 
-        VkPipelineRenderingCreateInfo rendering = VkPipelineRenderingCreateInfo.calloc(stack)
-                .sType$Default()
-                .colorAttachmentCount(1)
-                .pColorAttachmentFormats(stack.ints(FORMAT));
+        VkPipelineRenderingCreateInfo rendering =
+                VkPipelineRenderingCreateInfo.calloc(stack)
+                        .sType$Default()
+                        .colorAttachmentCount(1)
+                        .pColorAttachmentFormats(stack.ints(FORMAT));
 
         VkGraphicsPipelineCreateInfo.Buffer info = VkGraphicsPipelineCreateInfo.calloc(1, stack);
         info.get(0)
                 .sType$Default()
                 .pNext(rendering.address())
                 .pStages(stages)
-                .pVertexInputState(VkPipelineVertexInputStateCreateInfo.calloc(stack).sType$Default())
-                .pInputAssemblyState(VkPipelineInputAssemblyStateCreateInfo.calloc(stack)
-                        .sType$Default()
-                        .topology(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST))
-                .pViewportState(VkPipelineViewportStateCreateInfo.calloc(stack)
-                        .sType$Default()
-                        .viewportCount(1)
-                        .pViewports(viewport)
-                        .scissorCount(1)
-                        .pScissors(scissor))
-                .pRasterizationState(VkPipelineRasterizationStateCreateInfo.calloc(stack)
-                        .sType$Default()
-                        .polygonMode(VK_POLYGON_MODE_FILL)
-                        .cullMode(VK_CULL_MODE_NONE)
-                        .frontFace(VK_FRONT_FACE_CLOCKWISE)
-                        .lineWidth(1.0f))
-                .pMultisampleState(VkPipelineMultisampleStateCreateInfo.calloc(stack)
-                        .sType$Default()
-                        .rasterizationSamples(VK_SAMPLE_COUNT_1_BIT))
-                .pColorBlendState(VkPipelineColorBlendStateCreateInfo.calloc(stack)
-                        .sType$Default()
-                        .pAttachments(blend))
+                .pVertexInputState(
+                        VkPipelineVertexInputStateCreateInfo.calloc(stack).sType$Default())
+                .pInputAssemblyState(
+                        VkPipelineInputAssemblyStateCreateInfo.calloc(stack)
+                                .sType$Default()
+                                .topology(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST))
+                .pViewportState(
+                        VkPipelineViewportStateCreateInfo.calloc(stack)
+                                .sType$Default()
+                                .viewportCount(1)
+                                .pViewports(viewport)
+                                .scissorCount(1)
+                                .pScissors(scissor))
+                .pRasterizationState(
+                        VkPipelineRasterizationStateCreateInfo.calloc(stack)
+                                .sType$Default()
+                                .polygonMode(VK_POLYGON_MODE_FILL)
+                                .cullMode(VK_CULL_MODE_NONE)
+                                .frontFace(VK_FRONT_FACE_CLOCKWISE)
+                                .lineWidth(1.0f))
+                .pMultisampleState(
+                        VkPipelineMultisampleStateCreateInfo.calloc(stack)
+                                .sType$Default()
+                                .rasterizationSamples(VK_SAMPLE_COUNT_1_BIT))
+                .pColorBlendState(
+                        VkPipelineColorBlendStateCreateInfo.calloc(stack)
+                                .sType$Default()
+                                .pAttachments(blend))
                 .layout(layout);
         LongBuffer handle = stack.mallocLong(1);
-        check(vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, info, null, handle), "vkCreateGraphicsPipelines");
+        check(
+                vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, info, null, handle),
+                "vkCreateGraphicsPipelines");
         return handle.get(0);
     }
 
@@ -360,7 +451,8 @@ public final class OffscreenTriangleSpike {
         byte[] code;
         try (InputStream in = OffscreenTriangleSpike.class.getResourceAsStream(resource)) {
             if (in == null) {
-                throw new IllegalStateException(resource + " is missing: shaders are compiled by :render:compileShaders");
+                throw new IllegalStateException(
+                        resource + " is missing: shaders are compiled by :render:compileShaders");
             }
             code = in.readAllBytes();
         } catch (IOException e) {
@@ -368,8 +460,13 @@ public final class OffscreenTriangleSpike {
         }
         ByteBuffer spirv = stack.malloc(code.length).put(code).flip();
         LongBuffer handle = stack.mallocLong(1);
-        check(vkCreateShaderModule(device, VkShaderModuleCreateInfo.calloc(stack).sType$Default().pCode(spirv), null,
-                handle), "vkCreateShaderModule " + resource);
+        check(
+                vkCreateShaderModule(
+                        device,
+                        VkShaderModuleCreateInfo.calloc(stack).sType$Default().pCode(spirv),
+                        null,
+                        handle),
+                "vkCreateShaderModule " + resource);
         return handle.get(0);
     }
 
@@ -380,18 +477,32 @@ public final class OffscreenTriangleSpike {
             if ((req.memoryTypeBits() & (1 << i)) != 0
                     && (memory.memoryTypes(i).propertyFlags() & properties) == properties) {
                 LongBuffer handle = stack.mallocLong(1);
-                check(vkAllocateMemory(device, VkMemoryAllocateInfo.calloc(stack)
-                        .sType$Default()
-                        .allocationSize(req.size())
-                        .memoryTypeIndex(i), null, handle), "vkAllocateMemory");
+                check(
+                        vkAllocateMemory(
+                                device,
+                                VkMemoryAllocateInfo.calloc(stack)
+                                        .sType$Default()
+                                        .allocationSize(req.size())
+                                        .memoryTypeIndex(i),
+                                null,
+                                handle),
+                        "vkAllocateMemory");
                 return handle.get(0);
             }
         }
         throw new IllegalStateException("No memory type with properties " + properties);
     }
 
-    private static void imageBarrier(MemoryStack stack, VkCommandBuffer cmd, long image,
-            long srcStage, long srcAccess, long dstStage, long dstAccess, int oldLayout, int newLayout) {
+    private static void imageBarrier(
+            MemoryStack stack,
+            VkCommandBuffer cmd,
+            long image,
+            long srcStage,
+            long srcAccess,
+            long dstStage,
+            long dstAccess,
+            int oldLayout,
+            int newLayout) {
         VkImageMemoryBarrier2.Buffer b = VkImageMemoryBarrier2.calloc(1, stack);
         b.get(0)
                 .sType$Default()
@@ -404,11 +515,14 @@ public final class OffscreenTriangleSpike {
                 .srcQueueFamilyIndex(VK_QUEUE_FAMILY_IGNORED)
                 .dstQueueFamilyIndex(VK_QUEUE_FAMILY_IGNORED)
                 .image(image)
-                .subresourceRange(r -> r.aspectMask(VK_IMAGE_ASPECT_COLOR_BIT).levelCount(1).layerCount(1));
-        vkCmdPipelineBarrier2(cmd, VkDependencyInfo.calloc(stack).sType$Default().pImageMemoryBarriers(b));
+                .subresourceRange(
+                        r -> r.aspectMask(VK_IMAGE_ASPECT_COLOR_BIT).levelCount(1).layerCount(1));
+        vkCmdPipelineBarrier2(
+                cmd, VkDependencyInfo.calloc(stack).sType$Default().pImageMemoryBarriers(b));
     }
 
-    // ---------------------------------------------------------------- instance and device (no surface)
+    // ---------------------------------------------------------------- instance and device (no
+    // surface)
 
     private void createInstance() {
         try (MemoryStack stack = stackPush()) {
@@ -416,7 +530,9 @@ public final class OffscreenTriangleSpike {
             if (names(stack, true).contains(VALIDATION_LAYER)) {
                 layers.add(VALIDATION_LAYER);
             } else {
-                validationMessages.add(VALIDATION_LAYER + " is not installed: refusing to approve an unvalidated frame");
+                validationMessages.add(
+                        VALIDATION_LAYER
+                                + " is not installed: refusing to approve an unvalidated frame");
             }
             List<String> extensions = new ArrayList<>(List.of(VK_EXT_DEBUG_UTILS_EXTENSION_NAME));
             int flags = 0;
@@ -424,39 +540,50 @@ public final class OffscreenTriangleSpike {
                 extensions.add(VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME);
                 flags |= VK_INSTANCE_CREATE_ENUMERATE_PORTABILITY_BIT_KHR;
             }
-            debugCallback = VkDebugUtilsMessengerCallbackEXT.create((severity, types, data, user) -> {
-                if ((severity & (VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT
-                                | VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT))
-                        != 0) {
-                    String text = VkDebugUtilsMessengerCallbackDataEXT.create(data).pMessageString();
-                    validationMessages.add(text);
-                    System.err.println("[validation] " + text);
-                }
-                return VK_FALSE;
-            });
-            VkDebugUtilsMessengerCreateInfoEXT debugInfo = VkDebugUtilsMessengerCreateInfoEXT.calloc(stack)
-                    .sType$Default()
-                    .messageSeverity(VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT
-                            | VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT)
-                    .messageType(VK_DEBUG_UTILS_MESSAGE_TYPE_GENERAL_BIT_EXT
-                            | VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT
-                            | VK_DEBUG_UTILS_MESSAGE_TYPE_PERFORMANCE_BIT_EXT)
-                    .pfnUserCallback(debugCallback);
-            VkInstanceCreateInfo info = VkInstanceCreateInfo.calloc(stack)
-                    .sType$Default()
-                    .pNext(debugInfo.address())
-                    .flags(flags)
-                    .pApplicationInfo(VkApplicationInfo.calloc(stack)
+            debugCallback =
+                    VkDebugUtilsMessengerCallbackEXT.create((severity, types, data, user) -> {
+                        if ((severity
+                                        & (VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT
+                                                | VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT))
+                                != 0) {
+                            String text =
+                                    VkDebugUtilsMessengerCallbackDataEXT.create(data)
+                                            .pMessageString();
+                            validationMessages.add(text);
+                            System.err.println("[validation] " + text);
+                        }
+                        return VK_FALSE;
+                    });
+            VkDebugUtilsMessengerCreateInfoEXT debugInfo =
+                    VkDebugUtilsMessengerCreateInfoEXT.calloc(stack)
                             .sType$Default()
-                            .pApplicationName(stack.UTF8("Strata offscreen spike"))
-                            .apiVersion(VK_API_VERSION_1_3))
-                    .ppEnabledLayerNames(strings(stack, layers))
-                    .ppEnabledExtensionNames(strings(stack, extensions));
+                            .messageSeverity(
+                                    VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT
+                                            | VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT)
+                            .messageType(
+                                    VK_DEBUG_UTILS_MESSAGE_TYPE_GENERAL_BIT_EXT
+                                            | VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT
+                                            | VK_DEBUG_UTILS_MESSAGE_TYPE_PERFORMANCE_BIT_EXT)
+                            .pfnUserCallback(debugCallback);
+            VkInstanceCreateInfo info =
+                    VkInstanceCreateInfo.calloc(stack)
+                            .sType$Default()
+                            .pNext(debugInfo.address())
+                            .flags(flags)
+                            .pApplicationInfo(
+                                    VkApplicationInfo.calloc(stack)
+                                            .sType$Default()
+                                            .pApplicationName(stack.UTF8("Strata offscreen spike"))
+                                            .apiVersion(VK_API_VERSION_1_3))
+                            .ppEnabledLayerNames(strings(stack, layers))
+                            .ppEnabledExtensionNames(strings(stack, extensions));
             PointerBuffer handle = stack.mallocPointer(1);
             check(vkCreateInstance(info, null, handle), "vkCreateInstance");
             instance = new VkInstance(handle.get(0), info);
             LongBuffer messenger = stack.mallocLong(1);
-            check(vkCreateDebugUtilsMessengerEXT(instance, debugInfo, null, messenger), "debug messenger");
+            check(
+                    vkCreateDebugUtilsMessengerEXT(instance, debugInfo, null, messenger),
+                    "debug messenger");
             debugMessenger = messenger.get(0);
         }
     }
@@ -466,7 +593,8 @@ public final class OffscreenTriangleSpike {
             IntBuffer count = stack.mallocInt(1);
             check(vkEnumeratePhysicalDevices(instance, count, null), "enumerate devices");
             if (count.get(0) == 0) {
-                throw new IllegalStateException("No Vulkan device. In CI, is mesa-vulkan-drivers (lavapipe) installed?");
+                throw new IllegalStateException(
+                        "No Vulkan device. In CI, is mesa-vulkan-drivers (lavapipe) installed?");
             }
             PointerBuffer devices = stack.mallocPointer(count.get(0));
             check(vkEnumeratePhysicalDevices(instance, count, devices), "enumerate devices");
@@ -474,7 +602,8 @@ public final class OffscreenTriangleSpike {
 
             IntBuffer families = stack.mallocInt(1);
             vkGetPhysicalDeviceQueueFamilyProperties(physicalDevice, families, null);
-            VkQueueFamilyProperties.Buffer props = VkQueueFamilyProperties.malloc(families.get(0), stack);
+            VkQueueFamilyProperties.Buffer props =
+                    VkQueueFamilyProperties.malloc(families.get(0), stack);
             vkGetPhysicalDeviceQueueFamilyProperties(physicalDevice, families, props);
             for (int i = 0; i < props.capacity(); i++) {
                 if ((props.get(i).queueFlags() & VK_QUEUE_GRAPHICS_BIT) != 0) {
@@ -482,12 +611,18 @@ public final class OffscreenTriangleSpike {
                     break;
                 }
             }
-            VkPhysicalDeviceDriverProperties driver = VkPhysicalDeviceDriverProperties.calloc(stack).sType$Default();
+            VkPhysicalDeviceDriverProperties driver =
+                    VkPhysicalDeviceDriverProperties.calloc(stack).sType$Default();
             VkPhysicalDeviceProperties2 props2 =
-                    VkPhysicalDeviceProperties2.calloc(stack).sType$Default().pNext(driver.address());
+                    VkPhysicalDeviceProperties2.calloc(stack)
+                            .sType$Default()
+                            .pNext(driver.address());
             vkGetPhysicalDeviceProperties2(physicalDevice, props2);
-            System.out.printf("device: %s, driver: %s %s%n", props2.properties().deviceNameString(),
-                    driver.driverNameString(), driver.driverInfoString());
+            System.out.printf(
+                    "device: %s, driver: %s %s%n",
+                    props2.properties().deviceNameString(),
+                    driver.driverNameString(),
+                    driver.driverInfoString());
         }
     }
 
@@ -504,16 +639,23 @@ public final class OffscreenTriangleSpike {
                 extensions.add(VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME);
             }
             VkDeviceQueueCreateInfo.Buffer queues = VkDeviceQueueCreateInfo.calloc(1, stack);
-            queues.get(0).sType$Default().queueFamilyIndex(queueFamily).pQueuePriorities(stack.floats(1.0f));
+            queues.get(0)
+                    .sType$Default()
+                    .queueFamilyIndex(queueFamily)
+                    .pQueuePriorities(stack.floats(1.0f));
             VkPhysicalDeviceVulkan13Features v13 =
-                    VkPhysicalDeviceVulkan13Features.calloc(stack).sType$Default().dynamicRendering(true).synchronization2(true);
+                    VkPhysicalDeviceVulkan13Features.calloc(stack)
+                            .sType$Default()
+                            .dynamicRendering(true)
+                            .synchronization2(true);
             VkPhysicalDeviceFeatures2 features =
                     VkPhysicalDeviceFeatures2.calloc(stack).sType$Default().pNext(v13.address());
-            VkDeviceCreateInfo info = VkDeviceCreateInfo.calloc(stack)
-                    .sType$Default()
-                    .pNext(features.address())
-                    .pQueueCreateInfos(queues)
-                    .ppEnabledExtensionNames(strings(stack, extensions));
+            VkDeviceCreateInfo info =
+                    VkDeviceCreateInfo.calloc(stack)
+                            .sType$Default()
+                            .pNext(features.address())
+                            .pQueueCreateInfos(queues)
+                            .ppEnabledExtensionNames(strings(stack, extensions));
             PointerBuffer handle = stack.mallocPointer(1);
             check(vkCreateDevice(physicalDevice, info, null, handle), "vkCreateDevice");
             device = new VkDevice(handle.get(0), physicalDevice, info, VK_API_VERSION_1_3);

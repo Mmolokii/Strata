@@ -30,14 +30,16 @@ import org.lwjgl.system.MemoryStack;
 import org.lwjgl.vulkan.*;
 
 /**
- * Spike for #11: can LWJGL drive Vulkan on the author's Mac, through which driver, with which features?
+ * Spike for #11: can LWJGL drive Vulkan on the author's Mac, through which driver, with which
+ * features?
  *
- * <p>Opens a GLFW window, creates a Vulkan instance with validation, picks a device, and clears a swapchain
- * image every frame with dynamic rendering. Resize and minimise recreate the swapchain. With {@code --script}
- * it resizes, minimises and restores the window itself and exits, so a run is repeatable; the exit code is 1
- * if the validation layer reported any error or warning.
+ * <p>Opens a GLFW window, creates a Vulkan instance with validation, picks a device, and clears a
+ * swapchain image every frame with dynamic rendering. Resize and minimise recreate the swapchain.
+ * With {@code --script} it resizes, minimises and restores the window itself and exits, so a run is
+ * repeatable; the exit code is 1 if the validation layer reported any error or warning.
  *
- * <p>Throwaway by design: #14 and #30 promote what survives into the renderer, then this package goes.
+ * <p>Throwaway by design: #14 and #30 promote what survives into the renderer, then this package
+ * goes.
  */
 public final class VulkanClearSpike {
 
@@ -94,7 +96,8 @@ public final class VulkanClearSpike {
 
     private int run() {
         GLFWErrorCallback.createPrint(System.err).set();
-        // GLFW must find Vulkan through the same loader LWJGL uses, or surfaces won't match the instance.
+        // GLFW must find Vulkan through the same loader LWJGL uses, or surfaces won't match the
+        // instance.
         glfwInitVulkanLoader(VK.getFunctionProvider().getFunctionAddress("vkGetInstanceProcAddr"));
         if (!glfwInit()) {
             throw new IllegalStateException("glfwInit failed");
@@ -106,11 +109,13 @@ public final class VulkanClearSpike {
             throw new IllegalStateException("glfwCreateWindow failed");
         }
         glfwSetFramebufferSizeCallback(window, (w, width, height) -> framebufferResized = true);
-        glfwSetKeyCallback(window, (w, key, scancode, action, mods) -> {
-            if (key == GLFW_KEY_ESCAPE && action == GLFW_RELEASE) {
-                glfwSetWindowShouldClose(w, true);
-            }
-        });
+        glfwSetKeyCallback(
+                window,
+                (w, key, scancode, action, mods) -> {
+                    if (key == GLFW_KEY_ESCAPE && action == GLFW_RELEASE) {
+                        glfwSetWindowShouldClose(w, true);
+                    }
+                });
 
         createInstance();
         createSurface();
@@ -139,12 +144,14 @@ public final class VulkanClearSpike {
             if (availableInstanceLayers().contains(VALIDATION_LAYER)) {
                 layers.add(VALIDATION_LAYER);
             } else {
-                System.out.println("WARNING: " + VALIDATION_LAYER + " not found; running without validation");
+                System.out.println(
+                        "WARNING: " + VALIDATION_LAYER + " not found; running without validation");
             }
 
             PointerBuffer glfwExtensions = glfwGetRequiredInstanceExtensions();
             if (glfwExtensions == null) {
-                throw new IllegalStateException("GLFW found no Vulkan loader or no surface extensions");
+                throw new IllegalStateException(
+                        "GLFW found no Vulkan loader or no surface extensions");
             }
             List<String> extensions = new ArrayList<>();
             for (int i = 0; i < glfwExtensions.remaining(); i++) {
@@ -152,52 +159,64 @@ public final class VulkanClearSpike {
             }
             extensions.add(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
             int flags = 0;
-            if (availableInstanceExtensions().contains(VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME)) {
+            if (availableInstanceExtensions()
+                    .contains(VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME)) {
                 // MoltenVK and KosmicKrisp may advertise themselves as portability drivers.
                 extensions.add(VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME);
                 flags |= VK_INSTANCE_CREATE_ENUMERATE_PORTABILITY_BIT_KHR;
             }
 
-            VkApplicationInfo app = VkApplicationInfo.calloc(stack)
-                    .sType$Default()
-                    .pApplicationName(stack.UTF8("Strata Vulkan spike"))
-                    .pEngineName(stack.UTF8("Strata"))
-                    .apiVersion(VK_API_VERSION_1_3);
+            VkApplicationInfo app =
+                    VkApplicationInfo.calloc(stack)
+                            .sType$Default()
+                            .pApplicationName(stack.UTF8("Strata Vulkan spike"))
+                            .pEngineName(stack.UTF8("Strata"))
+                            .apiVersion(VK_API_VERSION_1_3);
 
-            debugCallback = VkDebugUtilsMessengerCallbackEXT.create((severity, types, data, user) -> {
-                VkDebugUtilsMessengerCallbackDataEXT message = VkDebugUtilsMessengerCallbackDataEXT.create(data);
-                String text = message.pMessageString();
-                if ((severity & (VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT
-                                | VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT))
-                        != 0) {
-                    validationProblems++;
-                    validationMessages.add(text);
-                    System.err.println("[validation] " + text);
-                }
-                return VK_FALSE;
-            });
-            VkDebugUtilsMessengerCreateInfoEXT debugInfo = VkDebugUtilsMessengerCreateInfoEXT.calloc(stack)
-                    .sType$Default()
-                    .messageSeverity(VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT
-                            | VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT)
-                    .messageType(VK_DEBUG_UTILS_MESSAGE_TYPE_GENERAL_BIT_EXT
-                            | VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT
-                            | VK_DEBUG_UTILS_MESSAGE_TYPE_PERFORMANCE_BIT_EXT)
-                    .pfnUserCallback(debugCallback);
+            debugCallback =
+                    VkDebugUtilsMessengerCallbackEXT.create((severity, types, data, user) -> {
+                        VkDebugUtilsMessengerCallbackDataEXT message =
+                                VkDebugUtilsMessengerCallbackDataEXT.create(data);
+                        String text = message.pMessageString();
+                        if ((severity
+                                        & (VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT
+                                                | VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT))
+                                != 0) {
+                            validationProblems++;
+                            validationMessages.add(text);
+                            System.err.println("[validation] " + text);
+                        }
+                        return VK_FALSE;
+                    });
+            VkDebugUtilsMessengerCreateInfoEXT debugInfo =
+                    VkDebugUtilsMessengerCreateInfoEXT.calloc(stack)
+                            .sType$Default()
+                            .messageSeverity(
+                                    VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT
+                                            | VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT)
+                            .messageType(
+                                    VK_DEBUG_UTILS_MESSAGE_TYPE_GENERAL_BIT_EXT
+                                            | VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT
+                                            | VK_DEBUG_UTILS_MESSAGE_TYPE_PERFORMANCE_BIT_EXT)
+                            .pfnUserCallback(debugCallback);
 
-            VkInstanceCreateInfo info = VkInstanceCreateInfo.calloc(stack)
-                    .sType$Default()
-                    .pNext(debugInfo.address()) // also reports problems in vkCreateInstance itself
-                    .flags(flags)
-                    .pApplicationInfo(app)
-                    .ppEnabledLayerNames(strings(stack, layers))
-                    .ppEnabledExtensionNames(strings(stack, extensions));
+            VkInstanceCreateInfo info =
+                    VkInstanceCreateInfo.calloc(stack)
+                            .sType$Default()
+                            .pNext(debugInfo.address()) // also reports problems in vkCreateInstance
+                            // itself
+                            .flags(flags)
+                            .pApplicationInfo(app)
+                            .ppEnabledLayerNames(strings(stack, layers))
+                            .ppEnabledExtensionNames(strings(stack, extensions));
             PointerBuffer handle = stack.mallocPointer(1);
             check(vkCreateInstance(info, null, handle), "vkCreateInstance");
             instance = new VkInstance(handle.get(0), info);
 
             LongBuffer messenger = stack.mallocLong(1);
-            check(vkCreateDebugUtilsMessengerEXT(instance, debugInfo, null, messenger), "debug messenger");
+            check(
+                    vkCreateDebugUtilsMessengerEXT(instance, debugInfo, null, messenger),
+                    "debug messenger");
             debugMessenger = messenger.get(0);
             System.out.println("instance layers: " + layers + ", extensions: " + extensions);
         }
@@ -206,7 +225,9 @@ public final class VulkanClearSpike {
     private void createSurface() {
         try (MemoryStack stack = stackPush()) {
             LongBuffer handle = stack.mallocLong(1);
-            check(glfwCreateWindowSurface(instance, window, null, handle), "glfwCreateWindowSurface");
+            check(
+                    glfwCreateWindowSurface(instance, window, null, handle),
+                    "glfwCreateWindowSurface");
             surface = handle.get(0);
         }
     }
@@ -222,13 +243,15 @@ public final class VulkanClearSpike {
             for (int i = 0; i < devices.capacity(); i++) {
                 VkPhysicalDevice candidate = new VkPhysicalDevice(devices.get(i), instance);
                 int family = graphicsPresentFamily(candidate);
-                if (family >= 0 && deviceExtensions(candidate).contains(VK_KHR_SWAPCHAIN_EXTENSION_NAME)) {
+                if (family >= 0
+                        && deviceExtensions(candidate).contains(VK_KHR_SWAPCHAIN_EXTENSION_NAME)) {
                     physicalDevice = candidate;
                     queueFamily = family;
                     return;
                 }
             }
-            throw new IllegalStateException("No Vulkan device can render and present to this window");
+            throw new IllegalStateException(
+                    "No Vulkan device can render and present to this window");
         }
     }
 
@@ -236,12 +259,14 @@ public final class VulkanClearSpike {
         try (MemoryStack stack = stackPush()) {
             IntBuffer count = stack.mallocInt(1);
             vkGetPhysicalDeviceQueueFamilyProperties(candidate, count, null);
-            VkQueueFamilyProperties.Buffer families = VkQueueFamilyProperties.malloc(count.get(0), stack);
+            VkQueueFamilyProperties.Buffer families =
+                    VkQueueFamilyProperties.malloc(count.get(0), stack);
             vkGetPhysicalDeviceQueueFamilyProperties(candidate, count, families);
             IntBuffer present = stack.mallocInt(1);
             for (int i = 0; i < families.capacity(); i++) {
                 vkGetPhysicalDeviceSurfaceSupportKHR(candidate, i, surface, present);
-                if ((families.get(i).queueFlags() & VK_QUEUE_GRAPHICS_BIT) != 0 && present.get(0) == VK_TRUE) {
+                if ((families.get(i).queueFlags() & VK_QUEUE_GRAPHICS_BIT) != 0
+                        && present.get(0) == VK_TRUE) {
                     return i;
                 }
             }
@@ -252,16 +277,22 @@ public final class VulkanClearSpike {
     /** Prints what the device and driver offer, for ADR 0007. */
     private void report() {
         try (MemoryStack stack = stackPush()) {
-            VkPhysicalDeviceDriverProperties driver = VkPhysicalDeviceDriverProperties.calloc(stack).sType$Default();
+            VkPhysicalDeviceDriverProperties driver =
+                    VkPhysicalDeviceDriverProperties.calloc(stack).sType$Default();
             VkPhysicalDeviceProperties2 props2 =
-                    VkPhysicalDeviceProperties2.calloc(stack).sType$Default().pNext(driver.address());
+                    VkPhysicalDeviceProperties2.calloc(stack)
+                            .sType$Default()
+                            .pNext(driver.address());
             vkGetPhysicalDeviceProperties2(physicalDevice, props2);
             VkPhysicalDeviceProperties props = props2.properties();
             VkPhysicalDeviceLimits limits = props.limits();
 
-            VkPhysicalDeviceVulkan13Features v13 = VkPhysicalDeviceVulkan13Features.calloc(stack).sType$Default();
+            VkPhysicalDeviceVulkan13Features v13 =
+                    VkPhysicalDeviceVulkan13Features.calloc(stack).sType$Default();
             VkPhysicalDeviceVulkan12Features v12 =
-                    VkPhysicalDeviceVulkan12Features.calloc(stack).sType$Default().pNext(v13.address());
+                    VkPhysicalDeviceVulkan12Features.calloc(stack)
+                            .sType$Default()
+                            .pNext(v13.address());
             VkPhysicalDeviceFeatures2 features2 =
                     VkPhysicalDeviceFeatures2.calloc(stack).sType$Default().pNext(v12.address());
             vkGetPhysicalDeviceFeatures2(physicalDevice, features2);
@@ -274,11 +305,25 @@ public final class VulkanClearSpike {
             Map<String, Object> r = new LinkedHashMap<>();
             r.put("device", props.deviceNameString());
             r.put("driver", driver.driverNameString() + " " + driver.driverInfoString());
-            r.put("api version", VK_API_VERSION_MAJOR(api) + "." + VK_API_VERSION_MINOR(api) + "."
-                    + VK_API_VERSION_PATCH(api));
-            r.put("conformance version", conformance.major() + "." + conformance.minor() + "."
-                    + conformance.subminor() + "." + conformance.patch());
-            r.put("portability subset (non-conformant parts)", extensions.contains(VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME));
+            r.put(
+                    "api version",
+                    VK_API_VERSION_MAJOR(api)
+                            + "."
+                            + VK_API_VERSION_MINOR(api)
+                            + "."
+                            + VK_API_VERSION_PATCH(api));
+            r.put(
+                    "conformance version",
+                    conformance.major()
+                            + "."
+                            + conformance.minor()
+                            + "."
+                            + conformance.subminor()
+                            + "."
+                            + conformance.patch());
+            r.put(
+                    "portability subset (non-conformant parts)",
+                    extensions.contains(VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME));
             r.put("queue family (graphics+present)", queueFamily);
             r.put("compute on that family", (familyFlags(queueFamily) & VK_QUEUE_COMPUTE_BIT) != 0);
             r.put("1.3 dynamicRendering", v13.dynamicRendering());
@@ -287,7 +332,9 @@ public final class VulkanClearSpike {
             r.put("1.2 descriptorIndexing", v12.descriptorIndexing());
             r.put("1.2 runtimeDescriptorArray", v12.runtimeDescriptorArray());
             r.put("1.2 descriptorBindingPartiallyBound", v12.descriptorBindingPartiallyBound());
-            r.put("1.2 shaderSampledImageArrayNonUniformIndexing", v12.shaderSampledImageArrayNonUniformIndexing());
+            r.put(
+                    "1.2 shaderSampledImageArrayNonUniformIndexing",
+                    v12.shaderSampledImageArrayNonUniformIndexing());
             r.put("1.2 bufferDeviceAddress", v12.bufferDeviceAddress());
             r.put("1.2 timelineSemaphore", v12.timelineSemaphore());
             r.put("1.2 drawIndirectCount", v12.drawIndirectCount());
@@ -299,10 +346,14 @@ public final class VulkanClearSpike {
             r.put("VK_EXT_mesh_shader", extensions.contains("VK_EXT_mesh_shader"));
             r.put("maxDrawIndirectCount", Integer.toUnsignedString(limits.maxDrawIndirectCount()));
             r.put("maxComputeWorkGroupInvocations", limits.maxComputeWorkGroupInvocations());
-            r.put("maxStorageBufferRange", Integer.toUnsignedString(limits.maxStorageBufferRange()));
+            r.put(
+                    "maxStorageBufferRange",
+                    Integer.toUnsignedString(limits.maxStorageBufferRange()));
             r.put("maxPushConstantsSize", limits.maxPushConstantsSize());
             r.put("maxBoundDescriptorSets", limits.maxBoundDescriptorSets());
-            r.put("maxPerStageDescriptorSampledImages", limits.maxPerStageDescriptorSampledImages());
+            r.put(
+                    "maxPerStageDescriptorSampledImages",
+                    limits.maxPerStageDescriptorSampledImages());
             r.put("maxImageArrayLayers", limits.maxImageArrayLayers());
             r.put("maxImageDimension2D", limits.maxImageDimension2D());
             r.put("device extensions", extensions.size());
@@ -312,7 +363,8 @@ public final class VulkanClearSpike {
             System.out.println("-----------------------");
 
             if (!v13.dynamicRendering() || !v13.synchronization2()) {
-                throw new IllegalStateException("The spike needs dynamicRendering and synchronization2");
+                throw new IllegalStateException(
+                        "The spike needs dynamicRendering and synchronization2");
             }
         }
     }
@@ -320,24 +372,31 @@ public final class VulkanClearSpike {
     private void createDevice() {
         try (MemoryStack stack = stackPush()) {
             List<String> extensions = new ArrayList<>(List.of(VK_KHR_SWAPCHAIN_EXTENSION_NAME));
-            if (deviceExtensions(physicalDevice).contains(VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME)) {
-                extensions.add(VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME); // required when advertised
+            if (deviceExtensions(physicalDevice)
+                    .contains(VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME)) {
+                extensions.add(
+                        VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME); // required when advertised
             }
             VkDeviceQueueCreateInfo.Buffer queues = VkDeviceQueueCreateInfo.calloc(1, stack);
-            queues.get(0).sType$Default().queueFamilyIndex(queueFamily).pQueuePriorities(stack.floats(1.0f));
-
-            VkPhysicalDeviceVulkan13Features v13 = VkPhysicalDeviceVulkan13Features.calloc(stack)
+            queues.get(0)
                     .sType$Default()
-                    .dynamicRendering(true)
-                    .synchronization2(true);
+                    .queueFamilyIndex(queueFamily)
+                    .pQueuePriorities(stack.floats(1.0f));
+
+            VkPhysicalDeviceVulkan13Features v13 =
+                    VkPhysicalDeviceVulkan13Features.calloc(stack)
+                            .sType$Default()
+                            .dynamicRendering(true)
+                            .synchronization2(true);
             VkPhysicalDeviceFeatures2 features2 =
                     VkPhysicalDeviceFeatures2.calloc(stack).sType$Default().pNext(v13.address());
 
-            VkDeviceCreateInfo info = VkDeviceCreateInfo.calloc(stack)
-                    .sType$Default()
-                    .pNext(features2.address())
-                    .pQueueCreateInfos(queues)
-                    .ppEnabledExtensionNames(strings(stack, extensions));
+            VkDeviceCreateInfo info =
+                    VkDeviceCreateInfo.calloc(stack)
+                            .sType$Default()
+                            .pNext(features2.address())
+                            .pQueueCreateInfos(queues)
+                            .ppEnabledExtensionNames(strings(stack, extensions));
             PointerBuffer handle = stack.mallocPointer(1);
             check(vkCreateDevice(physicalDevice, info, null, handle), "vkCreateDevice");
             device = new VkDevice(handle.get(0), physicalDevice, info, VK_API_VERSION_1_3);
@@ -353,7 +412,9 @@ public final class VulkanClearSpike {
     private void createSwapchain() {
         try (MemoryStack stack = stackPush()) {
             VkSurfaceCapabilitiesKHR caps = VkSurfaceCapabilitiesKHR.malloc(stack);
-            check(vkGetPhysicalDeviceSurfaceCapabilitiesKHR(physicalDevice, surface, caps), "surface caps");
+            check(
+                    vkGetPhysicalDeviceSurfaceCapabilitiesKHR(physicalDevice, surface, caps),
+                    "surface caps");
 
             IntBuffer count = stack.mallocInt(1);
             vkGetPhysicalDeviceSurfaceFormatsKHR(physicalDevice, surface, count, null);
@@ -361,7 +422,8 @@ public final class VulkanClearSpike {
             vkGetPhysicalDeviceSurfaceFormatsKHR(physicalDevice, surface, count, formats);
             VkSurfaceFormatKHR chosen = formats.get(0);
             for (VkSurfaceFormatKHR f : formats) {
-                if (f.format() == VK_FORMAT_B8G8R8A8_SRGB && f.colorSpace() == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR) {
+                if (f.format() == VK_FORMAT_B8G8R8A8_SRGB
+                        && f.colorSpace() == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR) {
                     chosen = f;
                 }
             }
@@ -374,29 +436,38 @@ public final class VulkanClearSpike {
                 IntBuffer w = stack.mallocInt(1);
                 IntBuffer h = stack.mallocInt(1);
                 glfwGetFramebufferSize(window, w, h);
-                swapchainWidth = clamp(w.get(0), caps.minImageExtent().width(), caps.maxImageExtent().width());
-                swapchainHeight = clamp(h.get(0), caps.minImageExtent().height(), caps.maxImageExtent().height());
+                swapchainWidth =
+                        clamp(
+                                w.get(0),
+                                caps.minImageExtent().width(),
+                                caps.maxImageExtent().width());
+                swapchainHeight =
+                        clamp(
+                                h.get(0),
+                                caps.minImageExtent().height(),
+                                caps.maxImageExtent().height());
             }
             int imageCount = caps.minImageCount() + 1;
             if (caps.maxImageCount() > 0) {
                 imageCount = Math.min(imageCount, caps.maxImageCount());
             }
 
-            VkSwapchainCreateInfoKHR info = VkSwapchainCreateInfoKHR.calloc(stack)
-                    .sType$Default()
-                    .surface(surface)
-                    .minImageCount(imageCount)
-                    .imageFormat(swapchainFormat)
-                    .imageColorSpace(chosen.colorSpace())
-                    .imageExtent(e -> e.set(swapchainWidth, swapchainHeight))
-                    .imageArrayLayers(1)
-                    .imageUsage(VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT)
-                    .imageSharingMode(VK_SHARING_MODE_EXCLUSIVE)
-                    .preTransform(caps.currentTransform())
-                    .compositeAlpha(VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR)
-                    .presentMode(VK_PRESENT_MODE_FIFO_KHR) // always available; vsync
-                    .clipped(true)
-                    .oldSwapchain(VK_NULL_HANDLE);
+            VkSwapchainCreateInfoKHR info =
+                    VkSwapchainCreateInfoKHR.calloc(stack)
+                            .sType$Default()
+                            .surface(surface)
+                            .minImageCount(imageCount)
+                            .imageFormat(swapchainFormat)
+                            .imageColorSpace(chosen.colorSpace())
+                            .imageExtent(e -> e.set(swapchainWidth, swapchainHeight))
+                            .imageArrayLayers(1)
+                            .imageUsage(VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT)
+                            .imageSharingMode(VK_SHARING_MODE_EXCLUSIVE)
+                            .preTransform(caps.currentTransform())
+                            .compositeAlpha(VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR)
+                            .presentMode(VK_PRESENT_MODE_FIFO_KHR) // always available; vsync
+                            .clipped(true)
+                            .oldSwapchain(VK_NULL_HANDLE);
             LongBuffer handle = stack.mallocLong(1);
             check(vkCreateSwapchainKHR(device, info, null, handle), "vkCreateSwapchainKHR");
             swapchain = handle.get(0);
@@ -409,17 +480,20 @@ public final class VulkanClearSpike {
             renderFinished = new long[count.get(0)];
             for (int i = 0; i < swapchainImages.length; i++) {
                 swapchainImages[i] = images.get(i);
-                VkImageViewCreateInfo view = VkImageViewCreateInfo.calloc(stack)
-                        .sType$Default()
-                        .image(swapchainImages[i])
-                        .viewType(VK_IMAGE_VIEW_TYPE_2D)
-                        .format(swapchainFormat)
-                        .subresourceRange(r -> r.aspectMask(VK_IMAGE_ASPECT_COLOR_BIT)
-                                .levelCount(1)
-                                .layerCount(1));
+                VkImageViewCreateInfo view =
+                        VkImageViewCreateInfo.calloc(stack)
+                                .sType$Default()
+                                .image(swapchainImages[i])
+                                .viewType(VK_IMAGE_VIEW_TYPE_2D)
+                                .format(swapchainFormat)
+                                .subresourceRange(r ->
+                                        r.aspectMask(VK_IMAGE_ASPECT_COLOR_BIT)
+                                                .levelCount(1)
+                                                .layerCount(1));
                 check(vkCreateImageView(device, view, null, handle), "vkCreateImageView");
                 swapchainViews[i] = handle.get(0);
-                // One per image, not per frame: a present may still be waiting on it (VUID-vkQueueSubmit-pSignalSemaphores).
+                // One per image, not per frame: a present may still be waiting on it
+                // (VUID-vkQueueSubmit-pSignalSemaphores).
                 renderFinished[i] = createSemaphore(stack);
             }
         }
@@ -443,7 +517,8 @@ public final class VulkanClearSpike {
             IntBuffer w = stack.mallocInt(1);
             IntBuffer h = stack.mallocInt(1);
             glfwGetFramebufferSize(window, w, h);
-            // Minimised: a zero-sized swapchain is invalid, so wait until there's something to draw into.
+            // Minimised: a zero-sized swapchain is invalid, so wait until there's something to draw
+            // into.
             if (w.get(0) == 0 || h.get(0) == 0) {
                 minimisedWaits++;
             }
@@ -465,26 +540,30 @@ public final class VulkanClearSpike {
     private void createFrameResources() {
         try (MemoryStack stack = stackPush()) {
             for (int i = 0; i < FRAMES_IN_FLIGHT; i++) {
-                VkCommandPoolCreateInfo pool = VkCommandPoolCreateInfo.calloc(stack)
-                        .sType$Default()
-                        .flags(VK_COMMAND_POOL_CREATE_TRANSIENT_BIT)
-                        .queueFamilyIndex(queueFamily);
+                VkCommandPoolCreateInfo pool =
+                        VkCommandPoolCreateInfo.calloc(stack)
+                                .sType$Default()
+                                .flags(VK_COMMAND_POOL_CREATE_TRANSIENT_BIT)
+                                .queueFamilyIndex(queueFamily);
                 LongBuffer handle = stack.mallocLong(1);
                 check(vkCreateCommandPool(device, pool, null, handle), "vkCreateCommandPool");
                 commandPools[i] = handle.get(0);
 
-                VkCommandBufferAllocateInfo alloc = VkCommandBufferAllocateInfo.calloc(stack)
-                        .sType$Default()
-                        .commandPool(commandPools[i])
-                        .level(VK_COMMAND_BUFFER_LEVEL_PRIMARY)
-                        .commandBufferCount(1);
+                VkCommandBufferAllocateInfo alloc =
+                        VkCommandBufferAllocateInfo.calloc(stack)
+                                .sType$Default()
+                                .commandPool(commandPools[i])
+                                .level(VK_COMMAND_BUFFER_LEVEL_PRIMARY)
+                                .commandBufferCount(1);
                 PointerBuffer buffer = stack.mallocPointer(1);
                 check(vkAllocateCommandBuffers(device, alloc, buffer), "vkAllocateCommandBuffers");
                 commandBuffers[i] = new VkCommandBuffer(buffer.get(0), device);
 
                 imageAvailable[i] = createSemaphore(stack);
                 VkFenceCreateInfo fence =
-                        VkFenceCreateInfo.calloc(stack).sType$Default().flags(VK_FENCE_CREATE_SIGNALED_BIT);
+                        VkFenceCreateInfo.calloc(stack)
+                                .sType$Default()
+                                .flags(VK_FENCE_CREATE_SIGNALED_BIT);
                 check(vkCreateFence(device, fence, null, handle), "vkCreateFence");
                 inFlight[i] = handle.get(0);
             }
@@ -498,9 +577,11 @@ public final class VulkanClearSpike {
             glfwPollEvents();
             runScript();
             if (glfwGetWindowAttrib(window, GLFW_ICONIFIED) == GLFW_TRUE) {
-                // macOS keeps the framebuffer size when minimised, so check the flag: draw nothing until restored.
+                // macOS keeps the framebuffer size when minimised, so check the flag: draw nothing
+                // until restored.
                 minimisedWaits++;
-                while (glfwGetWindowAttrib(window, GLFW_ICONIFIED) == GLFW_TRUE && !glfwWindowShouldClose(window)) {
+                while (glfwGetWindowAttrib(window, GLFW_ICONIFIED) == GLFW_TRUE
+                        && !glfwWindowShouldClose(window)) {
                     glfwWaitEventsTimeout(0.05);
                     runScript();
                 }
@@ -512,14 +593,22 @@ public final class VulkanClearSpike {
         }
     }
 
-    /** @return whether a frame was submitted */
+    /**
+     * @return whether a frame was submitted
+     */
     private boolean drawFrame(int frame, double seconds) {
         try (MemoryStack stack = stackPush()) {
             vkWaitForFences(device, inFlight[frame], true, Long.MAX_VALUE);
 
             IntBuffer imageIndex = stack.mallocInt(1);
-            int acquired = vkAcquireNextImageKHR(
-                    device, swapchain, Long.MAX_VALUE, imageAvailable[frame], VK_NULL_HANDLE, imageIndex);
+            int acquired =
+                    vkAcquireNextImageKHR(
+                            device,
+                            swapchain,
+                            Long.MAX_VALUE,
+                            imageAvailable[frame],
+                            VK_NULL_HANDLE,
+                            imageIndex);
             if (acquired == VK_ERROR_OUT_OF_DATE_KHR) {
                 recreateSwapchain();
                 return false;
@@ -540,10 +629,16 @@ public final class VulkanClearSpike {
                                     .flags(VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT)),
                     "vkBeginCommandBuffer");
 
-            barrier(stack, cmd, swapchainImages[image],
-                    VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT, 0,
-                    VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT, VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
-                    VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
+            barrier(
+                    stack,
+                    cmd,
+                    swapchainImages[image],
+                    VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+                    0,
+                    VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+                    VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
+                    VK_IMAGE_LAYOUT_UNDEFINED,
+                    VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
 
             // Slowly cycling slate colour, so a frozen frame is visible.
             float t = (float) seconds;
@@ -561,44 +656,59 @@ public final class VulkanClearSpike {
                     .loadOp(VK_ATTACHMENT_LOAD_OP_CLEAR)
                     .storeOp(VK_ATTACHMENT_STORE_OP_STORE)
                     .clearValue(clear);
-            VkRenderingInfo rendering = VkRenderingInfo.calloc(stack)
-                    .sType$Default()
-                    .renderArea(a -> a.extent().set(swapchainWidth, swapchainHeight))
-                    .layerCount(1)
-                    .pColorAttachments(color);
+            VkRenderingInfo rendering =
+                    VkRenderingInfo.calloc(stack)
+                            .sType$Default()
+                            .renderArea(a -> a.extent().set(swapchainWidth, swapchainHeight))
+                            .layerCount(1)
+                            .pColorAttachments(color);
             vkCmdBeginRendering(cmd, rendering);
             vkCmdEndRendering(cmd);
 
-            barrier(stack, cmd, swapchainImages[image],
-                    VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT, VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
-                    VK_PIPELINE_STAGE_2_NONE, 0,
-                    VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+            barrier(
+                    stack,
+                    cmd,
+                    swapchainImages[image],
+                    VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+                    VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
+                    VK_PIPELINE_STAGE_2_NONE,
+                    0,
+                    VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+                    VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
             check(vkEndCommandBuffer(cmd), "vkEndCommandBuffer");
 
             VkSemaphoreSubmitInfo.Buffer wait = VkSemaphoreSubmitInfo.calloc(1, stack);
-            wait.get(0).sType$Default().semaphore(imageAvailable[frame])
+            wait.get(0)
+                    .sType$Default()
+                    .semaphore(imageAvailable[frame])
                     .stageMask(VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT);
             VkSemaphoreSubmitInfo.Buffer signal = VkSemaphoreSubmitInfo.calloc(1, stack);
-            signal.get(0).sType$Default().semaphore(renderFinished[image])
+            signal.get(0)
+                    .sType$Default()
+                    .semaphore(renderFinished[image])
                     .stageMask(VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT);
             VkCommandBufferSubmitInfo.Buffer cmds = VkCommandBufferSubmitInfo.calloc(1, stack);
             cmds.get(0).sType$Default().commandBuffer(cmd);
             VkSubmitInfo2.Buffer submit = VkSubmitInfo2.calloc(1, stack);
-            submit.get(0).sType$Default()
+            submit.get(0)
+                    .sType$Default()
                     .pWaitSemaphoreInfos(wait)
                     .pCommandBufferInfos(cmds)
                     .pSignalSemaphoreInfos(signal);
             check(vkQueueSubmit2(queue, submit, inFlight[frame]), "vkQueueSubmit2");
 
-            VkPresentInfoKHR present = VkPresentInfoKHR.calloc(stack)
-                    .sType$Default()
-                    .pWaitSemaphores(stack.longs(renderFinished[image]))
-                    .swapchainCount(1)
-                    .pSwapchains(stack.longs(swapchain))
-                    .pImageIndices(stack.ints(image));
+            VkPresentInfoKHR present =
+                    VkPresentInfoKHR.calloc(stack)
+                            .sType$Default()
+                            .pWaitSemaphores(stack.longs(renderFinished[image]))
+                            .swapchainCount(1)
+                            .pSwapchains(stack.longs(swapchain))
+                            .pImageIndices(stack.ints(image));
             int presented = vkQueuePresentKHR(queue, present);
             framesDrawn++;
-            if (presented == VK_ERROR_OUT_OF_DATE_KHR || presented == VK_SUBOPTIMAL_KHR || framebufferResized) {
+            if (presented == VK_ERROR_OUT_OF_DATE_KHR
+                    || presented == VK_SUBOPTIMAL_KHR
+                    || framebufferResized) {
                 recreateSwapchain();
             } else if (presented != VK_SUCCESS) {
                 check(presented, "vkQueuePresentKHR");
@@ -607,8 +717,16 @@ public final class VulkanClearSpike {
         }
     }
 
-    private static void barrier(MemoryStack stack, VkCommandBuffer cmd, long image,
-            long srcStage, long srcAccess, long dstStage, long dstAccess, int oldLayout, int newLayout) {
+    private static void barrier(
+            MemoryStack stack,
+            VkCommandBuffer cmd,
+            long image,
+            long srcStage,
+            long srcAccess,
+            long dstStage,
+            long dstAccess,
+            int oldLayout,
+            int newLayout) {
         VkImageMemoryBarrier2.Buffer b = VkImageMemoryBarrier2.calloc(1, stack);
         b.get(0)
                 .sType$Default()
@@ -621,8 +739,10 @@ public final class VulkanClearSpike {
                 .srcQueueFamilyIndex(VK_QUEUE_FAMILY_IGNORED)
                 .dstQueueFamilyIndex(VK_QUEUE_FAMILY_IGNORED)
                 .image(image)
-                .subresourceRange(r -> r.aspectMask(VK_IMAGE_ASPECT_COLOR_BIT).levelCount(1).layerCount(1));
-        vkCmdPipelineBarrier2(cmd, VkDependencyInfo.calloc(stack).sType$Default().pImageMemoryBarriers(b));
+                .subresourceRange(
+                        r -> r.aspectMask(VK_IMAGE_ASPECT_COLOR_BIT).levelCount(1).layerCount(1));
+        vkCmdPipelineBarrier2(
+                cmd, VkDependencyInfo.calloc(stack).sType$Default().pImageMemoryBarriers(b));
     }
 
     // ---------------------------------------------------------------- scripted run
@@ -659,7 +779,9 @@ public final class VulkanClearSpike {
 
     private long createSemaphore(MemoryStack stack) {
         LongBuffer handle = stack.mallocLong(1);
-        check(vkCreateSemaphore(device, VkSemaphoreCreateInfo.calloc(stack).sType$Default(), null, handle),
+        check(
+                vkCreateSemaphore(
+                        device, VkSemaphoreCreateInfo.calloc(stack).sType$Default(), null, handle),
                 "vkCreateSemaphore");
         return handle.get(0);
     }
@@ -668,7 +790,8 @@ public final class VulkanClearSpike {
         try (MemoryStack stack = stackPush()) {
             IntBuffer count = stack.mallocInt(1);
             vkGetPhysicalDeviceQueueFamilyProperties(physicalDevice, count, null);
-            VkQueueFamilyProperties.Buffer families = VkQueueFamilyProperties.malloc(count.get(0), stack);
+            VkQueueFamilyProperties.Buffer families =
+                    VkQueueFamilyProperties.malloc(count.get(0), stack);
             vkGetPhysicalDeviceQueueFamilyProperties(physicalDevice, count, families);
             return families.get(family).queueFlags();
         }
@@ -731,15 +854,18 @@ public final class VulkanClearSpike {
             vkDeviceWaitIdle(device);
             for (int i = 0; i < FRAMES_IN_FLIGHT; i++) {
                 if (inFlight[i] != VK_NULL_HANDLE) vkDestroyFence(device, inFlight[i], null);
-                if (imageAvailable[i] != VK_NULL_HANDLE) vkDestroySemaphore(device, imageAvailable[i], null);
-                if (commandPools[i] != VK_NULL_HANDLE) vkDestroyCommandPool(device, commandPools[i], null);
+                if (imageAvailable[i] != VK_NULL_HANDLE)
+                    vkDestroySemaphore(device, imageAvailable[i], null);
+                if (commandPools[i] != VK_NULL_HANDLE)
+                    vkDestroyCommandPool(device, commandPools[i], null);
             }
             destroySwapchain();
             vkDestroyDevice(device, null);
         }
         if (instance != null) {
             if (surface != VK_NULL_HANDLE) vkDestroySurfaceKHR(instance, surface, null);
-            if (debugMessenger != VK_NULL_HANDLE) vkDestroyDebugUtilsMessengerEXT(instance, debugMessenger, null);
+            if (debugMessenger != VK_NULL_HANDLE)
+                vkDestroyDebugUtilsMessengerEXT(instance, debugMessenger, null);
             vkDestroyInstance(instance, null);
         }
         if (debugCallback != null) {
