@@ -1,0 +1,4 @@
+# GitHub-hosted labels newer than the pinned actionlint. Delete each one once actionlint knows it.
+self-hosted-runner:
+  labels:
+    - ubuntu-26.04

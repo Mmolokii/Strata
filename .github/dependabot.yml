@@ -1,0 +1,38 @@
+# Weekly updates, each at least 7 days old: most compromised releases are found and pulled within days.
+# Security updates ignore the cooldown.
+#
+# Not covered, so bump by hand: `jacoco` and `google-java-format` in gradle/libs.versions.toml (versions with no
+# library entry).
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    labels: ['type:chore', 'area:build']
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      # One PR for small build and test tool updates. LWJGL and JOML ship in the game, so they get their own.
+      build-tools:
+        patterns: ['*']
+        exclude-patterns: ['org.lwjgl*', 'org.joml*']
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    labels: ['type:chore', 'area:build']
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      actions:
+        patterns: ['*']
+        update-types: [minor, patch]
