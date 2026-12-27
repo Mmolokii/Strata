@@ -39,6 +39,7 @@ scripts/ci-local.sh
 | Render the spike offscreen and compare with its golden image (approve with `--args=--update`, then look at it) | `VK_DRIVER_FILES=<lvp_icd.json> ./gradlew :render:runOffscreenSpike` ([ADR 0015](docs/adr/0015-headless-vulkan-in-ci-with-lavapipe.md)) |
 | Check Vulkan works on this machine (scripted resize/minimise, fails on validation errors) | `./gradlew :render:runVulkanSpike --args=--script` (add `VK_DRIVER_FILES=<icd.json>` to pick a driver) |
 | Build for another platform (natives) | `./gradlew :app:installDist -Pstrata.natives=linux-x64` (also `macos-arm64`, `macos-x64`, `linux-arm64`, `windows-x64`, `windows-arm64`) |
+| Lint workflows after changing `.github/` (`brew install actionlint zizmor`) | `actionlint && zizmor .github` |
 | **The whole CI gate, locally** | `scripts/ci-local.sh` |
 
 ## Where things live
@@ -70,7 +71,9 @@ Shared build configuration lives in `build-logic/` convention plugins (`strata.j
 | Headless modules never depend on LWJGL; client modules never depend on server-side modules; every module has a rule | `checkModuleBoundaries` (part of `check`), rules in `build-logic`'s `ModuleBoundaries.kt` |
 | Same seed and generator version give the same world on macOS and Linux at 1 and N threads | Determinism tests in CI |
 | Rendering matches approved images | Golden-image tests on lavapipe |
-| Actions pinned to SHAs, least-privilege tokens | zizmor, actionlint |
+| Workflows are valid, actions pinned to SHAs, least-privilege tokens | actionlint and zizmor, in `security.yml` |
+| No new dependency with a known high or critical vulnerability; an official Gradle wrapper; CodeQL on Java and workflows | `security.yml` |
+| Dependency updates arrive weekly, at least 7 days after release | `.github/dependabot.yml` |
 | CI and local run the same steps: each `run:` in `ci.yml` is one plain line, and runner-only steps are marked `# ci-only: <reason>` | `scripts/ci-local.sh` parses `ci.yml`; `scripts/ci-local.test.sh` fails on a step it can't run |
 | Conventional PR titles; PRs close an issue | `pr-hygiene.yml` |
 | No direct pushes to `main`; required checks; squash only | Repository ruleset (`docs/branch-protection.md`, M0) |

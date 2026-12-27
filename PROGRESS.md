@@ -45,9 +45,11 @@ _Last updated: 2026-12-27_ · **Build mode** (no learner tasks)
 
 **#8 CI and its local mirror** ([#73](https://github.com/Mmolokii/Strata/pull/73)): `ci.yml` replaces `build.yml` and runs formatting, static analysis, tests, coverage tiers and the build on macOS and Linux, plus the lavapipe render check, with every action pinned to a SHA. `scripts/ci-local.sh` reads its commands from `ci.yml` and runs them in order; a step it can't run fails CI.
 
-**#7 Module boundaries** (this PR): `./gradlew check` fails when a headless module has LWJGL on its compile or runtime classpath, or when `render`, `client` or `protocol` can reach `geology`, `world` or `server`, even through another module. The message shows the path. Small throwaway Gradle builds test both rules.
+**#7 Module boundaries** ([#74](https://github.com/Mmolokii/Strata/pull/74)): `./gradlew check` fails when a headless module has LWJGL on its compile or runtime classpath, or when `render`, `client` or `protocol` can reach `geology`, `world` or `server`, even through another module. The message shows the path. Small throwaway Gradle builds test both rules.
+
+**#9 Security checks** (this PR): `security.yml` runs CodeQL on the Java code and the workflows, reviews new dependencies for known vulnerabilities, validates the Gradle wrapper, and lints the workflows with actionlint and zizmor. GitHub can't read Gradle builds, so CI submits the dependency list itself, in two jobs that keep the write token away from the build. Dependabot opens weekly update PRs for releases at least 7 days old.
 
 **Not yet true** (M0 work): most commands in `AGENTS.md`, branch protection beyond the old classic rule.
 
 **Next**
-- M0: security workflows (#9), branch rules (#10), golden-image harness (#13), Vulkan launcher (#14)
+- M0: branch rules (#10), golden-image harness (#13), Vulkan launcher (#14)
