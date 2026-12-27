@@ -6,7 +6,7 @@ Strata is a voxel sandbox in Java and Vulkan whose worlds are grown by simulatin
 
 ## Setup (exact commands)
 
-> **M0 in progress.** The commands below are the target set; the issue that adds each one updates this section. Today `./gradlew build` (formatting, Error Prone, NullAway and coverage tiers included), `./gradlew spotlessApply`, `./gradlew :app:run` (prints the version) and `./gradlew :atlas:run` work.
+> **M0 in progress.** The commands below are the target set; the issue that adds each one updates this section. Today `scripts/ci-local.sh`, `./gradlew build` (formatting, Error Prone, NullAway and coverage tiers included), `./gradlew spotlessApply`, `./gradlew :app:run` (prints the version) and `./gradlew :atlas:run` work.
 
 Requires macOS 15+ on Apple silicon (primary), JDK 25 (Temurin), and Vulkan from Homebrew (no LunarG installer needed). `mesa` adds the KosmicKrisp and lavapipe drivers ([ADR 0007](docs/adr/0007-macos-vulkan-driver-and-feature-baseline.md)); golden images are approved on lavapipe ([ADR 0015](docs/adr/0015-headless-vulkan-in-ci-with-lavapipe.md)). `shaderc` provides `glslc`, which the build needs to compile shaders.
 
@@ -71,7 +71,7 @@ Shared build configuration lives in `build-logic/` convention plugins (`strata.j
 | Same seed and generator version give the same world on macOS and Linux at 1 and N threads | Determinism tests in CI |
 | Rendering matches approved images | Golden-image tests on lavapipe |
 | Actions pinned to SHAs, least-privilege tokens | zizmor, actionlint |
-| CI and local run the same steps | `scripts/ci-local.sh` parses `ci.yml` |
+| CI and local run the same steps: each `run:` in `ci.yml` is one plain line, and runner-only steps are marked `# ci-only: <reason>` | `scripts/ci-local.sh` parses `ci.yml`; `scripts/ci-local.test.sh` fails on a step it can't run |
 | Conventional PR titles; PRs close an issue | `pr-hygiene.yml` |
 | No direct pushes to `main`; required checks; squash only | Repository ruleset (`docs/branch-protection.md`, M0) |
 
