@@ -10,6 +10,7 @@ class BenchModuleTest {
     @Test
     void namesItsUpstreamModules() {
         assertEquals("bench", BenchModule.NAME);
-        assertEquals(List.of("core", "geology", "world", "server", "protocol"), BenchModule.upstream());
+        assertEquals(
+                List.of("core", "geology", "world", "server", "protocol"), BenchModule.upstream());
     }
 }
