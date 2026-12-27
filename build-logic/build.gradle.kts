@@ -13,4 +13,6 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
+    // Fixture builds use the real catalog (CheckModuleBoundariesTest).
+    inputs.file("../gradle/libs.versions.toml").withPathSensitivity(PathSensitivity.NONE)
 }

@@ -37,8 +37,9 @@ atlas ──▶ geology, world          bench ──▶ headless modules
 | `client` | Window, input, camera, UI, connection | Server-side modules |
 | `atlas` | CLI image output of the simulation | LWJGL |
 | `app` | Launcher: integrated server + client | — |
+| `bench` | JMH benchmarks of the other modules; ships nothing | — |
 
-The "must not depend on" column is enforced by the build ([ADR 0006](docs/adr/0006-build-and-quality-gates.md)).
+The "must not depend on" column is enforced by the build ([ADR 0006](docs/adr/0006-build-and-quality-gates.md)): `checkModuleBoundaries`, part of `./gradlew check`, reads each module's compile and runtime classpaths, including what other modules bring in. The rules are in [ModuleBoundaries.kt](build-logic/src/main/kotlin/strata/build/ModuleBoundaries.kt); change them and this table together. Test classpaths aren't checked.
 
 ## 3. The life of a world (planned)
 

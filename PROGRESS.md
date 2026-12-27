@@ -43,9 +43,11 @@ _Last updated: 2026-12-27_ · **Build mode** (no learner tasks)
 
 **#6 Coverage tiers** ([#72](https://github.com/Mmolokii/Strata/pull/72)): `coverage-tiers.json` gives every module a tier or an exemption with a reason, and `./gradlew check` fails when a module's own tests miss its line or branch minimum, when it has no tests, or when it isn't in the file. The first run found `core` at 69.2% of lines and `atlas` at 25.0%; both now have the missing tests.
 
-**#8 CI and its local mirror** (this PR): `ci.yml` replaces `build.yml` and runs formatting, static analysis, tests, coverage tiers and the build on macOS and Linux, plus the lavapipe render check, with every action pinned to a SHA. `scripts/ci-local.sh` reads its commands from `ci.yml` and runs them in order; a step it can't run fails CI.
+**#8 CI and its local mirror** ([#73](https://github.com/Mmolokii/Strata/pull/73)): `ci.yml` replaces `build.yml` and runs formatting, static analysis, tests, coverage tiers and the build on macOS and Linux, plus the lavapipe render check, with every action pinned to a SHA. `scripts/ci-local.sh` reads its commands from `ci.yml` and runs them in order; a step it can't run fails CI.
+
+**#7 Module boundaries** (this PR): `./gradlew check` fails when a headless module has LWJGL on its compile or runtime classpath, or when `render`, `client` or `protocol` can reach `geology`, `world` or `server`, even through another module. The message shows the path. Small throwaway Gradle builds test both rules.
 
 **Not yet true** (M0 work): most commands in `AGENTS.md`, branch protection beyond the old classic rule.
 
 **Next**
-- M0: module boundaries (#7), security workflows (#9), branch rules (#10), golden-image harness (#13), Vulkan launcher (#14)
+- M0: security workflows (#9), branch rules (#10), golden-image harness (#13), Vulkan launcher (#14)
