@@ -1,0 +1,18 @@
+{
+  "tiers": {
+    "critical": 90,
+    "standard": 80
+  },
+  "modules": {
+    "core": { "tier": "critical" },
+    "geology": { "tier": "critical" },
+    "world": { "tier": "standard" },
+    "server": { "tier": "standard" },
+    "protocol": { "tier": "standard" },
+    "atlas": { "tier": "standard" },
+    "render": { "exempt": "Needs a Vulkan device; golden-image tests cover what it draws (ADR 0015)." },
+    "client": { "exempt": "Window, input and UI code that needs a display; logic worth testing belongs in protocol or core." },
+    "app": { "exempt": "Launcher that only wires client and server together." },
+    "bench": { "exempt": "JMH benchmarks measure other modules and ship nothing." }
+  }
+}

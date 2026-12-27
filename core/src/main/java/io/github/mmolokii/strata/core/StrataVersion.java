@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.util.Properties;
+import org.jspecify.annotations.Nullable;
 
 /** The build's version and the world generator's version (ADR 0005). */
 public final class StrataVersion {
@@ -20,14 +21,19 @@ public final class StrataVersion {
 
     /** The build version from Gradle, e.g. {@code 0.1.0-SNAPSHOT}. */
     public static String version() {
-        try (InputStream in = StrataVersion.class.getResourceAsStream(RESOURCE)) {
+        return read(StrataVersion.class.getResourceAsStream(RESOURCE));
+    }
+
+    /** Reads and closes the generated properties; {@code source} is null when they're missing. */
+    static String read(@Nullable InputStream source) {
+        try (InputStream in = source) {
             if (in == null) {
                 throw new IllegalStateException(RESOURCE + " is missing from the classpath");
             }
             Properties properties = new Properties();
             properties.load(in);
-            String version = properties.getProperty("version");
-            if (version == null || version.isBlank()) {
+            String version = properties.getProperty("version", "");
+            if (version.isBlank()) {
                 throw new IllegalStateException(RESOURCE + " has no version");
             }
             return version;

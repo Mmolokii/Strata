@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-01_ · **Build mode** (no learner tasks)
+_Last updated: 2026-12-27_ · **Build mode** (no learner tasks)
 
 > Narrative status. The [Strata board](https://github.com/users/Mmolokii/projects/7) and its issues are the system of record for individual pieces of work. The plan is [docs/BUILD_PROMPT.md](docs/BUILD_PROMPT.md).
 
@@ -39,9 +39,11 @@ _Last updated: 2026-12-01_ · **Build mode** (no learner tasks)
 
 **#12 Vulkan in CI** ([#70](https://github.com/Mmolokii/Strata/pull/70), [ADR 0015](docs/adr/0015-headless-vulkan-in-ci-with-lavapipe.md)): a spike renders a triangle with no window, reads it back and compares it with an approved PNG (fails on any channel more than 2/255 off, or any validation warning). A new `render (lavapipe)` CI job runs it on Ubuntu 26.04's lavapipe in 1 min 47 s and matches the image approved on the Mac's lavapipe exactly; MoltenVK and KosmicKrisp match within 1/255. Shaders are GLSL compiled by `glslc` at build time. Decision: lavapipe is the reference, and golden images are approved from its output.
 
-**#5 Formatting and static analysis** (this PR): Spotless enforces google-java-format (AOSP style) in every module; Error Prone and NullAway run on every compile and any warning fails the build; every package is `@NullMarked`. NullAway found one real bug, a crash in the offscreen spike when the golden image had a different size.
+**#5 Formatting and static analysis** ([#71](https://github.com/Mmolokii/Strata/pull/71)): Spotless enforces google-java-format (AOSP style) in every module; Error Prone and NullAway run on every compile and any warning fails the build; every package is `@NullMarked`. NullAway found one real bug, a crash in the offscreen spike when the golden image had a different size.
+
+**#6 Coverage tiers** (this PR): `coverage-tiers.json` gives every module a tier or an exemption with a reason, and `./gradlew check` fails when a module's own tests miss its line or branch minimum, when it has no tests, or when it isn't in the file. The first run found `core` at 69.2% of lines and `atlas` at 25.0%; both now have the missing tests.
 
 **Not yet true** (M0 work): most commands in `AGENTS.md`, branch protection beyond the old classic rule.
 
 **Next**
-- M0: gates and CI (#6–#9), golden-image harness (#13), Vulkan launcher (#14)
+- M0: gates and CI (#7–#9), golden-image harness (#13), Vulkan launcher (#14)
