@@ -10,13 +10,13 @@ Thanks for your interest. Strata is built in small, tested, explained steps.
 
 ## Setup
 
-JDK 25 (Temurin) and, for rendering, the Vulkan SDK. Then:
+Install the tools listed in [AGENTS.md](AGENTS.md#setup-exact-commands). Then:
 
 ```bash
 scripts/ci-local.sh
 ```
 
-It runs every CI step locally, in the same order as CI, and must pass before you open a PR. (It lands in M0; until then, `./gradlew build`.)
+It runs every CI step locally, in the same order as CI, and must pass before you open a PR.
 
 ## Making a change
 
