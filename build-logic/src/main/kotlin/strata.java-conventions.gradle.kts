@@ -1,8 +1,9 @@
-// Every Strata module: Java 25, formatting, static analysis, JUnit Platform, coverage tiers, and versions from
-// the catalog.
+// Every Strata module: Java 25, formatting, static analysis, JUnit Platform, coverage tiers, module
+// boundaries, and versions from the catalog.
 import net.ltgt.gradle.errorprone.CheckSeverity
 import net.ltgt.gradle.errorprone.errorprone
 import strata.build.CheckCoverageTier
+import strata.build.CheckModuleBoundaries
 import strata.build.CoverageTiers
 
 plugins {
@@ -87,6 +88,15 @@ val checkCoverageTier = tasks.register<CheckCoverageTier>("checkCoverageTier") {
     xmlReport.from(report.map { it.reports.xml.outputLocation.get() })
 }
 
+// Headless modules stay free of LWJGL, and client modules free of server-side code (ADR 0003).
+val checkModuleBoundaries = tasks.register<CheckModuleBoundaries>("checkModuleBoundaries") {
+    group = "verification"
+    description = "Fails when this module depends on something its rule in ModuleBoundaries.kt forbids."
+    module = project.name
+    compileClasspath = configurations.compileClasspath.flatMap { it.incoming.resolutionResult.rootComponent }
+    runtimeClasspath = configurations.runtimeClasspath.flatMap { it.incoming.resolutionResult.rootComponent }
+}
+
 tasks.check {
-    dependsOn(checkCoverageTier)
+    dependsOn(checkCoverageTier, checkModuleBoundaries)
 }

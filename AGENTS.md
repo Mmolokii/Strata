@@ -67,7 +67,7 @@ Shared build configuration lives in `build-logic/` convention plugins (`strata.j
 | google-java-format, AOSP style (4-space indents, 100 columns) | Spotless (`spotlessCheck`, part of `check`) |
 | Bug patterns, null safety: every compiler and Error Prone warning fails the build; every package needs a `package-info.java` with `@NullMarked`, and anything that can be null is `@Nullable` (JSpecify) | Error Prone + NullAway |
 | Line and branch coverage by the module's own tests: 90% `core`, `geology`; 80% `world`, `server`, `protocol`, `atlas`; `render`, `client`, `app`, `bench` exempt with a reason. No tests, or no entry in the file, fails | `coverage-tiers.json`, checked by `checkCoverageTier` (JaCoCo, part of `check`); see what's missed in `<module>/build/reports/jacoco/test/html/index.html` |
-| Headless modules never depend on LWJGL; client modules never depend on server-side modules | Module rules in `build-logic` |
+| Headless modules never depend on LWJGL; client modules never depend on server-side modules; every module has a rule | `checkModuleBoundaries` (part of `check`), rules in `build-logic`'s `ModuleBoundaries.kt` |
 | Same seed and generator version give the same world on macOS and Linux at 1 and N threads | Determinism tests in CI |
 | Rendering matches approved images | Golden-image tests on lavapipe |
 | Actions pinned to SHAs, least-privilege tokens | zizmor, actionlint |

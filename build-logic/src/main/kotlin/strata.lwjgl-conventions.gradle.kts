@@ -1,5 +1,5 @@
 // Modules that talk to the GPU or the window system (render, client, app).
-// Headless modules must never apply this (ADR 0003); #7 makes that a build failure.
+// Headless modules must never apply this (ADR 0003); checkModuleBoundaries fails if one does.
 import strata.build.NativeTarget
 
 plugins {
