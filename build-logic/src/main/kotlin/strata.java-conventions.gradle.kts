@@ -1,9 +1,13 @@
-// Every Strata module: Java 25, formatting, static analysis, JUnit Platform, and versions from the catalog.
+// Every Strata module: Java 25, formatting, static analysis, JUnit Platform, coverage tiers, and versions from
+// the catalog.
 import net.ltgt.gradle.errorprone.CheckSeverity
 import net.ltgt.gradle.errorprone.errorprone
+import strata.build.CheckCoverageTier
+import strata.build.CoverageTiers
 
 plugins {
     java
+    jacoco
     id("com.diffplug.spotless")
     id("net.ltgt.errorprone")
 }
@@ -56,4 +60,33 @@ dependencies {
 
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
+}
+
+jacoco {
+    toolVersion = libs.findVersion("jacoco").get().requiredVersion
+}
+
+tasks.jacocoTestReport {
+    dependsOn(tasks.test)
+    reports {
+        xml.required = true // read by checkCoverageTier
+        html.required = true // for people: build/reports/jacoco/test/html/index.html
+    }
+}
+
+// Each module must reach its tier with its own tests; tiers and exemptions are in coverage-tiers.json.
+val checkCoverageTier = tasks.register<CheckCoverageTier>("checkCoverageTier") {
+    group = "verification"
+    description = "Fails when this module's coverage is below its tier in ${CoverageTiers.FILE}."
+    val report = tasks.jacocoTestReport
+    dependsOn(report)
+    module = project.name
+    allModules = rootProject.subprojects.map { it.name }
+    tiersFile = rootProject.layout.projectDirectory.file(CoverageTiers.FILE)
+    executionData.from(report.map { it.executionData })
+    xmlReport.from(report.map { it.reports.xml.outputLocation.get() })
+}
+
+tasks.check {
+    dependsOn(checkCoverageTier)
 }
