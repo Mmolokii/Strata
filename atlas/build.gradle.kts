@@ -6,6 +6,7 @@ dependencies {
     implementation(project(":core"))
     implementation(project(":geology"))
     implementation(project(":world"))
+    implementation("org.apache.logging.log4j:log4j-core:2.14.1")
 }
 
 application {
