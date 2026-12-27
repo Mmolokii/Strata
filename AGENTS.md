@@ -6,7 +6,7 @@ Strata is a voxel sandbox in Java and Vulkan whose worlds are grown by simulatin
 
 ## Setup (exact commands)
 
-> **M0 in progress.** The commands below are the target set; the issue that adds each one updates this section. Today `./gradlew build` (formatting, Error Prone and NullAway included), `./gradlew spotlessApply`, `./gradlew :app:run` (prints the version) and `./gradlew :atlas:run` work.
+> **M0 in progress.** The commands below are the target set; the issue that adds each one updates this section. Today `./gradlew build` (formatting, Error Prone, NullAway and coverage tiers included), `./gradlew spotlessApply`, `./gradlew :app:run` (prints the version) and `./gradlew :atlas:run` work.
 
 Requires macOS 15+ on Apple silicon (primary), JDK 25 (Temurin), and Vulkan from Homebrew (no LunarG installer needed). `mesa` adds the KosmicKrisp and lavapipe drivers ([ADR 0007](docs/adr/0007-macos-vulkan-driver-and-feature-baseline.md)); golden images are approved on lavapipe ([ADR 0015](docs/adr/0015-headless-vulkan-in-ci-with-lavapipe.md)). `shaderc` provides `glslc`, which the build needs to compile shaders.
 
@@ -66,7 +66,7 @@ Shared build configuration lives in `build-logic/` convention plugins (`strata.j
 |---|---|
 | google-java-format, AOSP style (4-space indents, 100 columns) | Spotless (`spotlessCheck`, part of `check`) |
 | Bug patterns, null safety: every compiler and Error Prone warning fails the build; every package needs a `package-info.java` with `@NullMarked`, and anything that can be null is `@Nullable` (JSpecify) | Error Prone + NullAway |
-| Coverage: 90% `core`, `geology`; 80% `world`, `server`, `protocol`, `atlas`; `render`, `client`, `app` exempt with a reason | JaCoCo tiers |
+| Line and branch coverage by the module's own tests: 90% `core`, `geology`; 80% `world`, `server`, `protocol`, `atlas`; `render`, `client`, `app`, `bench` exempt with a reason. No tests, or no entry in the file, fails | `coverage-tiers.json`, checked by `checkCoverageTier` (JaCoCo, part of `check`); see what's missed in `<module>/build/reports/jacoco/test/html/index.html` |
 | Headless modules never depend on LWJGL; client modules never depend on server-side modules | Module rules in `build-logic` |
 | Same seed and generator version give the same world on macOS and Linux at 1 and N threads | Determinism tests in CI |
 | Rendering matches approved images | Golden-image tests on lavapipe |
