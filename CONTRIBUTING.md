@@ -29,7 +29,15 @@ It runs every CI step locally, in the same order as CI, and must pass before you
 
 ## Golden images
 
-Render and Atlas tests compare output with approved images in `testdata/golden/`. When a change is intentional, regenerate the image, look at the old and new versions side by side, and include both in the PR. Never loosen a tolerance to get a test green.
+`./gradlew renderTest` draws each scene in `render/src/renderTest` with no window and compares it with its approved image in `testdata/golden/render/`. A pixel may differ by at most 2/255 in any channel, and any Vulkan validation error or warning fails the test ([ADR 0015](docs/adr/0015-headless-vulkan-in-ci-with-lavapipe.md)). It uses lavapipe, Mesa's CPU driver, on every machine. CI attaches the images of a failed run to the workflow run as `render-lavapipe`.
+
+To add a scene, implement `Scene` and register it in `GoldenSceneTest`. To approve its first image, or a change you meant to make:
+
+1. Run `./gradlew renderTest -Pgolden.approve=<scene>` (comma-separated for several). This replaces the golden image and the `.txt` naming the driver it was approved on.
+2. Look at `expected.png` (the old image), `actual.png` (the new one) and `diff.png` in `render/build/render-test/<scene>/`.
+3. Put the old and new images in the PR and say why they changed.
+
+Never loosen the tolerance to get a test green.
 
 ## Code style
 
