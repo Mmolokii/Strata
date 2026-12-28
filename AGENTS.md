@@ -76,7 +76,7 @@ Shared build configuration lives in `build-logic/` convention plugins (`strata.j
 | Dependency updates arrive weekly, at least 7 days after release | `.github/dependabot.yml` |
 | CI and local run the same steps: each `run:` in `ci.yml` is one plain line, and runner-only steps are marked `# ci-only: <reason>` | `scripts/ci-local.sh` parses `ci.yml`; `scripts/ci-local.test.sh` fails on a step it can't run |
 | Conventional PR titles; PRs close an issue | `pr-hygiene.yml` |
-| No direct pushes to `main`; required checks; squash only | Repository ruleset (`docs/branch-protection.md`, M0) |
+| No direct pushes to `main`; required checks; squash only | Repository ruleset, no bypass (`docs/branch-protection.md`) |
 
 ## Never do
 
@@ -111,4 +111,4 @@ These can't all be enforced by tooling. Breaking one is a bug, even if CI is gre
 2. Make small conventional commits (`feat(geology): classify plate boundaries`).
 3. Run `scripts/ci-local.sh` and make sure it passes.
 4. Open the PR with the template filled in: `Closes #<issue>`, how it was tested (real output), risk and rollback.
-5. A PR is ready when every check is green **and** `gh pr view --json mergeStateStatus` says `CLEAN`.
+5. A PR is ready when every required check is green ([list](docs/branch-protection.md#required-checks)) **and** `gh pr view --json mergeStateStatus` says `CLEAN` (`UNSTABLE` is fine if only the macOS `build` is pending; if it failed, find out why first). Check the macOS result after the merge.

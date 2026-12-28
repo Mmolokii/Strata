@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-27_ · **Build mode** (no learner tasks)
+_Last updated: 2026-12-28_ · **Build mode** (no learner tasks)
 
 > Narrative status. The [Strata board](https://github.com/users/Mmolokii/projects/7) and its issues are the system of record for individual pieces of work. The plan is [docs/BUILD_PROMPT.md](docs/BUILD_PROMPT.md).
 
@@ -21,7 +21,7 @@ _Last updated: 2026-12-27_ · **Build mode** (no learner tasks)
 
 ## Where things stand
 
-**Before this plan (July 2026):** a single-module Gradle project on Java 21 and LWJGL 3.4.2 that opens a GLFW window and clears it with OpenGL, plus a one-job CI workflow. Merged to `main` in PR #1. The `develop` branch holds the same commits.
+**Before this plan (July 2026):** a single-module Gradle project on Java 21 and LWJGL 3.4.2 that opens a GLFW window and clears it with OpenGL, plus a one-job CI workflow. Merged to `main` in PR #1. The `develop` branch held the same commits and was deleted in #10.
 
 **Done (2026-12-01)**
 - Scope redefined: a voxel sandbox whose worlds are grown by simulating geological history, built in four phases that each ship a release ([BUILD_PROMPT §0](docs/BUILD_PROMPT.md#0-decisions-agreed-in-the-first-session-2026-12-01))
@@ -47,9 +47,11 @@ _Last updated: 2026-12-27_ · **Build mode** (no learner tasks)
 
 **#7 Module boundaries** ([#74](https://github.com/Mmolokii/Strata/pull/74)): `./gradlew check` fails when a headless module has LWJGL on its compile or runtime classpath, or when `render`, `client` or `protocol` can reach `geology`, `world` or `server`, even through another module. The message shows the path. Small throwaway Gradle builds test both rules.
 
-**#9 Security checks** (this PR): `security.yml` runs CodeQL on the Java code and the workflows, reviews new dependencies for known vulnerabilities, validates the Gradle wrapper, and lints the workflows with actionlint and zizmor. GitHub can't read Gradle builds, so CI submits the dependency list itself, in two jobs that keep the write token away from the build. Dependabot opens weekly update PRs for releases at least 7 days old.
+**#9 Security checks** ([#75](https://github.com/Mmolokii/Strata/pull/75)): `security.yml` runs CodeQL on the Java code and the workflows, reviews new dependencies for known vulnerabilities, validates the Gradle wrapper, and lints the workflows with actionlint and zizmor. GitHub can't read Gradle builds, so CI submits the dependency list itself, in two jobs that keep the write token away from the build. Dependabot opens weekly update PRs for releases at least 7 days old.
 
-**Not yet true** (M0 work): most commands in `AGENTS.md`, branch protection beyond the old classic rule.
+**#10 Protected `main`** (this PR): one ruleset with no bypass replaces the old classic rule. It requires a PR, squash merging, and the Linux, render, PR title and security checks. `develop` is deleted and private vulnerability reporting is on. [docs/branch-protection.md](docs/branch-protection.md) records the settings and why the macOS build isn't required yet.
+
+**Not yet true** (M0 work): some commands in `AGENTS.md`.
 
 **Next**
-- M0: branch rules (#10), golden-image harness (#13), Vulkan launcher (#14)
+- M0: golden-image harness (#13), Vulkan launcher (#14)

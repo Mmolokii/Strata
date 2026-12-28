@@ -1,0 +1,81 @@
+# Branch protection for `main`
+
+Repository settings can't be committed, so this file and [`branch-protection.ruleset.json`](branch-protection.ruleset.json) are their source of truth. Any change to the settings updates both in the same PR, with the API output proving it.
+
+`main` is protected by **one repository ruleset**. Classic branch protection is **off**, so there is one place to look.
+
+<!-- EVIDENCE -->
+
+## What each rule does, and why
+
+| Rule | Setting | Why |
+|---|---|---|
+| Require a pull request | On, **0 approvals** | No direct pushes. GitHub never lets an author approve their own PR, so with one maintainer any other number blocks every merge. Raise it to 1 when a second maintainer joins |
+| Dismiss stale approvals on push | On | The reviewed diff is the diff that merges, once approvals are required |
+| Resolve review threads | On | A review comment is answered before the merge |
+| Merge method | **Squash only** (ruleset and repo setting) | One conventional commit per PR. The PR title, which CI checks, becomes the commit title |
+| Required status checks | The ones below | A check that isn't required can be ignored |
+| Branch must be up to date | On | Stops two PRs that pass alone from breaking `main` together |
+| Code scanning | CodeQL, high or critical security alerts and errors | The `codeql` jobs pass even when they find something; this rule is what blocks the merge |
+| Linear history | On | Matches squash only; reverts stay simple |
+| Block force pushes and deletion | On | `main` only moves forward |
+| Bypass list | **Empty** | The rules apply to the owner too |
+| Delete head branch on merge | On (repo setting) | No stale branches |
+
+### Required checks
+
+| Check | Workflow | What it proves |
+|---|---|---|
+| `build (linux)` | `ci.yml` | Formatting, Error Prone, NullAway, tests, coverage tiers, module boundaries, build |
+| `render (lavapipe)` | `ci.yml` | The rendered image matches the approved one |
+| `Conventional title and linked issue` | `pr-hygiene.yml` | The title is a conventional commit and the PR closes an issue |
+| `codeql (java-kotlin)`, `codeql (actions)` | `security.yml` | The analysis ran |
+| `gradle wrapper` | `security.yml` | `gradle-wrapper.jar` is an official release |
+| `workflow lint` | `security.yml` | actionlint and zizmor find nothing |
+| `dependency graph`, `dependency submission`, `dependency review` | `security.yml` | No new dependency has a known high or critical vulnerability |
+
+All three dependency checks are required because GitHub counts a **skipped** check as passed. If the submission failed, the review would be skipped, and requiring only the review would let the PR through.
+
+Before adding a check here, make sure it has reported on a PR. Requiring one that never reports blocks every PR. Renaming a job in a workflow does the same, so change this file, the ruleset and the workflow together.
+
+## Why the macOS build isn't required
+
+macOS is the main development platform, and its `build` job still runs on every PR. It isn't required because GitHub often has no macOS runner free: the job sits queued or gets cancelled, which blocked PRs with nothing wrong in the code (#71, #72). `scripts/ci-local.sh` runs the same steps on a Mac before every PR.
+
+The cost: a Mac-only failure can be merged. **Check the macOS result after each merge.**
+
+**Revisit** when Strata has Mac-specific code, such as window or MoltenVK handling that only runs on macOS (#14 is the likely first case), and in any case before the v0.1 release.
+
+## Other repository settings
+
+- **Secret scanning and push protection:** on.
+- **Dependency graph and Dependabot alerts:** on. Dependency submission and review need the graph.
+- **Private vulnerability reporting:** on. [`SECURITY.md`](../SECURITY.md) sends reporters there.
+
+## If something urgent breaks
+
+There is no bypass, on purpose. Open the merged PR on GitHub, press **Revert**, link an issue (or add the `no-issue` label), and merge the revert once its checks pass. Fix forward in a separate PR.
+
+If a required check itself is broken, for example by a GitHub outage, it blocks the PR that would remove it. The owner takes it out of the ruleset first, records why in this file in the next PR, and puts it back once it works.
+
+## Apply
+
+For a new repository or a fork, run each workflow on a PR first, so every required check has reported. Then:
+
+```bash
+gh api -X POST repos/Mmolokii/Strata/rulesets --input docs/branch-protection.ruleset.json
+```
+
+```bash
+gh api -X PATCH repos/Mmolokii/Strata -F allow_squash_merge=true -F allow_merge_commit=false -F allow_rebase_merge=false -F delete_branch_on_merge=true -f squash_merge_commit_title=PR_TITLE -f squash_merge_commit_message=COMMIT_MESSAGES
+```
+
+```bash
+gh api -X PUT repos/Mmolokii/Strata/private-vulnerability-reporting
+```
+
+```bash
+gh api -X PUT repos/Mmolokii/Strata/vulnerability-alerts
+```
+
+To update the ruleset, use `-X PUT repos/Mmolokii/Strata/rulesets/<id>` with the same file.
