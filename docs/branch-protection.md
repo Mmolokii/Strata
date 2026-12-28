@@ -2,9 +2,26 @@
 
 Repository settings can't be committed, so this file and [`branch-protection.ruleset.json`](branch-protection.ruleset.json) are their source of truth. Any change to the settings updates both in the same PR, with the API output proving it.
 
-`main` is protected by **one repository ruleset**. Classic branch protection is **off**, so there is one place to look.
+`main` is protected by **one repository ruleset** (`main`, id 30680007). Classic branch protection is **off**, so there is one place to look.
 
-<!-- EVIDENCE -->
+## Current settings (verified 2026-12-28)
+
+```
+$ gh api repos/Mmolokii/Strata/rulesets/30680007 --jq '...'
+{"bypass_actors":[],"current_user_can_bypass":"never","enforcement":"active","name":"main","rules":[{"type":"deletion"},{"type":"non_fast_forward"},{"type":"required_linear_history"},{"approvals":0,"merge_methods":["squash"],"thread_resolution":true,"type":"pull_request"},{"checks":["build (linux)","render (lavapipe)","Conventional title and linked issue","codeql (java-kotlin)","codeql (actions)","gradle wrapper","workflow lint","dependency graph","dependency submission","dependency review"],"strict":true,"type":"required_status_checks"},{"tools":[{"alerts_threshold":"errors","security_alerts_threshold":"high_or_higher","tool":"CodeQL"}],"type":"code_scanning"}]}
+
+$ gh api repos/Mmolokii/Strata/branches/main/protection
+{"message":"Branch not protected", ... "status":"404"}        # classic protection removed
+
+$ gh api repos/Mmolokii/Strata --jq '...'
+{"delete_branch":true,"merge":false,"push_protection":"enabled","rebase":false,"secret_scanning":"enabled","squash":true,"title":"PR_TITLE"}
+
+$ gh api repos/Mmolokii/Strata/private-vulnerability-reporting
+{"enabled":true}
+
+$ gh api repos/Mmolokii/Strata/branches --jq '[.[].name]'
+["main"]        # develop deleted; it was at 9314103, already part of main
+```
 
 ## What each rule does, and why
 
@@ -78,4 +95,4 @@ gh api -X PUT repos/Mmolokii/Strata/private-vulnerability-reporting
 gh api -X PUT repos/Mmolokii/Strata/vulnerability-alerts
 ```
 
-To update the ruleset, use `-X PUT repos/Mmolokii/Strata/rulesets/<id>` with the same file.
+To update the ruleset, use `-X PUT repos/Mmolokii/Strata/rulesets/30680007` with the same file.
