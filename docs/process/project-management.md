@@ -16,7 +16,7 @@ A solo project, run the way a small team would run it, so the history is reviewa
 2. Branch: `feat/<issue>-slug`.
 3. Small conventional commits; `scripts/ci-local.sh` green before pushing.
 4. PR with the template filled in, real test output, risk and rollback.
-5. Merge when every check is green and `mergeStateStatus` is `CLEAN`. Squash only.
+5. Merge when every [required check](../branch-protection.md#required-checks) is green and `mergeStateStatus` is `CLEAN` (or `UNSTABLE` only because the macOS `build` is pending). Squash only. Check the macOS result after the merge.
 6. Update `PROGRESS.md` in the PR that changes the status of a milestone.
 
 ## 3. Picking up after a break
