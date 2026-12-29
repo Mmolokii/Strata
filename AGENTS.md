@@ -6,7 +6,7 @@ Strata is a voxel sandbox in Java and Vulkan whose worlds are grown by simulatin
 
 ## Setup (exact commands)
 
-> **M0 in progress.** The commands below are the target set; the issue that adds each one updates this section. Today `scripts/ci-local.sh`, `./gradlew build` (formatting, Error Prone, NullAway and coverage tiers included), `./gradlew spotlessApply`, `./gradlew :app:run` (prints the version) and `./gradlew :atlas:run` work.
+> **M0 in progress.** The commands below are the target set; the issue that adds each one updates this section. Today `scripts/ci-local.sh`, `./gradlew build` (formatting, Error Prone, NullAway and coverage tiers included), `./gradlew spotlessApply`, `./gradlew renderTest`, `./gradlew :app:run` (prints the version) and `./gradlew :atlas:run` work.
 
 Requires macOS 15+ on Apple silicon (primary), JDK 25 (Temurin), and Vulkan from Homebrew (no LunarG installer needed). `mesa` adds the KosmicKrisp and lavapipe drivers ([ADR 0007](docs/adr/0007-macos-vulkan-driver-and-feature-baseline.md)); golden images are approved on lavapipe ([ADR 0015](docs/adr/0015-headless-vulkan-in-ci-with-lavapipe.md)). `shaderc` provides `glslc`, which the build needs to compile shaders.
 
@@ -33,10 +33,10 @@ scripts/ci-local.sh
 | Fix formatting | `./gradlew spotlessApply` |
 | Run the game (integrated server + client) | `./gradlew :app:run` |
 | Run the Atlas CLI | `./gradlew :atlas:run --args="--seed 42 --out build/atlas"` |
-| Golden-image tests (needs a Vulkan device or lavapipe) | `./gradlew renderTest` |
+| Golden-image tests, on lavapipe unless `VK_DRIVER_FILES` picks another driver; failures leave `expected.png`, `actual.png` and `diff.png` in `render/build/render-test/<scene>/` | `./gradlew renderTest` |
+| Approve a scene's golden image on purpose (lavapipe only), then look at it | `./gradlew renderTest -Pgolden.approve=<scene>` ([how](CONTRIBUTING.md#golden-images)) |
 | Determinism hashes | `./gradlew :world:determinismTest` |
 | Benchmarks | `./gradlew :bench:jmh` |
-| Render the spike offscreen and compare with its golden image (approve with `--args=--update`, then look at it) | `VK_DRIVER_FILES=<lvp_icd.json> ./gradlew :render:runOffscreenSpike` ([ADR 0015](docs/adr/0015-headless-vulkan-in-ci-with-lavapipe.md)) |
 | Check Vulkan works on this machine (scripted resize/minimise, fails on validation errors) | `./gradlew :render:runVulkanSpike --args=--script` (add `VK_DRIVER_FILES=<icd.json>` to pick a driver) |
 | Build for another platform (natives) | `./gradlew :app:installDist -Pstrata.natives=linux-x64` (also `macos-arm64`, `macos-x64`, `linux-arm64`, `windows-x64`, `windows-arm64`) |
 | Lint workflows after changing `.github/` (`brew install actionlint zizmor`) | `actionlint && zizmor .github` |
@@ -70,7 +70,7 @@ Shared build configuration lives in `build-logic/` convention plugins (`strata.j
 | Line and branch coverage by the module's own tests: 90% `core`, `geology`; 80% `world`, `server`, `protocol`, `atlas`; `render`, `client`, `app`, `bench` exempt with a reason. No tests, or no entry in the file, fails | `coverage-tiers.json`, checked by `checkCoverageTier` (JaCoCo, part of `check`); see what's missed in `<module>/build/reports/jacoco/test/html/index.html` |
 | Headless modules never depend on LWJGL; client modules never depend on server-side modules; every module has a rule | `checkModuleBoundaries` (part of `check`), rules in `build-logic`'s `ModuleBoundaries.kt` |
 | Same seed and generator version give the same world on macOS and Linux at 1 and N threads | Determinism tests in CI |
-| Rendering matches approved images | Golden-image tests on lavapipe |
+| Rendering matches approved images, with no Vulkan validation errors or warnings | `./gradlew renderTest` on lavapipe, in `ci.yml` |
 | Workflows are valid, actions pinned to SHAs, least-privilege tokens | actionlint and zizmor, in `security.yml` |
 | No new dependency with a known high or critical vulnerability; an official Gradle wrapper; CodeQL on Java and workflows | `security.yml` |
 | Dependency updates arrive weekly, at least 7 days after release | `.github/dependabot.yml` |

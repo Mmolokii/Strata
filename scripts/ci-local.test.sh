@@ -43,7 +43,7 @@ rejects() { # name, expected words in the error; steps on stdin
 }
 
 run --list
-if [ "$status" -eq 0 ] && [[ $output == *"./gradlew check"* && $output == *":render:runOffscreenSpike"* ]]; then
+if [ "$status" -eq 0 ] && [[ $output == *"./gradlew check"* && $output == *"./gradlew renderTest"* ]]; then
     result "reads the real ci.yml, both jobs" true
 else
     result "reads the real ci.yml, both jobs" false

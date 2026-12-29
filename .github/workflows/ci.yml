@@ -75,7 +75,7 @@ jobs:
       - name: Build everything
         run: ./gradlew build
 
-  # Renders with no GPU on lavapipe and compares with the approved image (ADR 0015).
+  # Renders every scene with no GPU on lavapipe and compares it with its golden image (ADR 0015).
   render:
     name: render (lavapipe)
     # Pinned: the image's Mesa is the reference driver for golden images (ADR 0015).
@@ -107,13 +107,13 @@ jobs:
           echo "VK_DRIVER_FILES=${icds[0]}" >> "$GITHUB_ENV"
           VK_DRIVER_FILES=${icds[0]} vulkaninfo --summary
 
-      - name: Render and compare with the golden image
-        run: ./gradlew :render:runOffscreenSpike
+      - name: Render and compare with the golden images
+        run: ./gradlew renderTest
 
-      # ci-only: locally the images are already in render/build/spike-render
+      # ci-only: locally the images are already in render/build/render-test
       - name: Upload the images on failure
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: render-lavapipe
-          path: render/build/spike-render/
+          path: render/build/render-test/

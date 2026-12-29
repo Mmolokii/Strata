@@ -1,5 +1,5 @@
 #version 450
-// Spike #12: a triangle with no vertex buffer; positions and colours come from gl_VertexIndex.
+// A triangle with no vertex buffer; positions and colours come from gl_VertexIndex.
 
 layout(location = 0) out vec3 vColor;
 

@@ -8,7 +8,18 @@ dependencies {
     implementation(project(":core"))
 }
 
-// GLSL in src/main/shaders is compiled to SPIR-V by glslc (shaderc) and packaged under /shaders on the classpath.
+// Golden-image tests need a Vulkan driver, so they live apart from the unit tests that `check` runs (ADR 0015).
+val renderTestSources = sourceSets.create("renderTest") {
+    compileClasspath += sourceSets.main.get().output
+    runtimeClasspath += sourceSets.main.get().output
+}
+configurations {
+    named("renderTestImplementation") { extendsFrom(testImplementation.get()) }
+    named("renderTestCompileOnly") { extendsFrom(testCompileOnly.get()) }
+    named("renderTestRuntimeOnly") { extendsFrom(testRuntimeOnly.get()) }
+}
+
+// GLSL in src/<source set>/shaders is compiled to SPIR-V by glslc (shaderc), under /shaders on the classpath.
 // -Pglslc=<path> overrides the compiler; by default it is found on PATH.
 abstract class CompileShaders : DefaultTask() {
     @get:InputFiles
@@ -43,25 +54,21 @@ abstract class CompileShaders : DefaultTask() {
     }
 }
 
-val compileShaders = tasks.register<CompileShaders>("compileShaders") {
+val compileRenderTestShaders = tasks.register<CompileShaders>("compileRenderTestShaders") {
     group = "build"
-    description = "Compiles GLSL in src/main/shaders to SPIR-V with glslc."
-    sources.from(layout.projectDirectory.dir("src/main/shaders"))
+    description = "Compiles GLSL in src/renderTest/shaders to SPIR-V with glslc."
+    sources.from(layout.projectDirectory.dir("src/renderTest/shaders"))
     sources.include("**/*.vert", "**/*.frag", "**/*.comp")
     glslc = providers.gradleProperty("glslc").orElse("glslc")
-    outputDir = layout.buildDirectory.dir("generated/shaders")
+    outputDir = layout.buildDirectory.dir("generated/renderTestShaders")
 }
-sourceSets.main { resources.srcDir(compileShaders) }
+renderTestSources.resources.srcDir(compileRenderTestShaders)
 
-// Spikes run against the system Vulkan loader so validation layers and driver selection (VK_DRIVER_FILES) work.
+// Run against the system Vulkan loader, so validation layers and driver selection (VK_DRIVER_FILES) work.
 // -Pvulkan.loader=<path> overrides the loader; on macOS it defaults to Homebrew's.
 val macOs = System.getProperty("os.name").lowercase().contains("mac")
 
-fun JavaExec.useSystemVulkan() {
-    classpath = sourceSets.main.get().runtimeClasspath
-    jvmArgs("--enable-native-access=ALL-UNNAMED")
-    // LWJGL 3.4 still uses sun.misc.Unsafe; Java 25 warns on first use unless allowed.
-    jvmArgs("--sun-misc-unsafe-memory-access=allow")
+fun JavaForkOptions.useSystemVulkan() {
     val loader = providers.gradleProperty("vulkan.loader")
         .orElse(if (macOs) "/opt/homebrew/lib/libvulkan.1.dylib" else "")
         .get()
@@ -81,20 +88,51 @@ fun JavaExec.useSystemVulkan() {
 tasks.register<JavaExec>("runVulkanSpike") {
     group = "spike"
     description = "Opens a Vulkan window that clears every frame (#11)."
+    classpath = sourceSets.main.get().runtimeClasspath
     mainClass = "io.github.mmolokii.strata.render.spike.VulkanClearSpike"
+    // LWJGL calls native code and still uses sun.misc.Unsafe; Java 25 warns about both unless they're allowed.
+    jvmArgs("--enable-native-access=ALL-UNNAMED", "--sun-misc-unsafe-memory-access=allow")
     useSystemVulkan()
     if (macOs) jvmArgs("-XstartOnFirstThread")
 }
 
-// Spike #12: renders offscreen and compares with testdata/golden/spike/triangle.png. `--args=--update` re-approves.
-tasks.register<JavaExec>("runOffscreenSpike") {
-    group = "spike"
-    description = "Renders a triangle with no window, reads it back and compares it with the golden image (#12)."
-    mainClass = "io.github.mmolokii.strata.render.spike.OffscreenTriangleSpike"
+// Golden images are approved on lavapipe, so use it unless the caller picked a driver.
+val lavapipeManifests = listOf(
+    "/opt/homebrew/opt/mesa/share/vulkan/icd.d",
+    "/usr/local/opt/mesa/share/vulkan/icd.d",
+    "/usr/share/vulkan/icd.d",
+)
+
+// `./gradlew renderTest` compares every scene with testdata/golden/render.
+// `-Pgolden.approve=<scene>[,<scene>]` replaces those scenes' golden images instead.
+tasks.register<Test>("renderTest") {
+    group = "verification"
+    description = "Renders each scene offscreen and compares it with its golden image."
+    testClassesDirs = renderTestSources.output.classesDirs
+    classpath = renderTestSources.runtimeClasspath
     useSystemVulkan()
-    jvmArgs("-Djava.awt.headless=true")
-    // An argument provider, not args(), so `--args=--update` adds to these instead of replacing them.
-    val out = layout.buildDirectory.dir("spike-render").get().asFile.absolutePath
-    val golden = rootProject.layout.projectDirectory.file("testdata/golden/spike/triangle.png").asFile.absolutePath
-    argumentProviders.add(CommandLineArgumentProvider { listOf("--out", out, "--golden", golden) })
+    if ("VK_DRIVER_FILES" !in environment && "VK_ICD_FILENAMES" !in environment) {
+        lavapipeManifests.map { fileTree(it) { include("lvp_icd*.json") } }
+            .flatMap { it.files.sorted() }
+            .firstOrNull()
+            ?.let { environment("VK_DRIVER_FILES", it.path) }
+    }
+    systemProperty("java.awt.headless", "true")
+    systemProperty("strata.golden.dir", rootProject.file("testdata/golden/render").path)
+    systemProperty("strata.golden.out", layout.buildDirectory.dir("render-test").get().asFile.path)
+    systemProperty("strata.golden.approve", providers.gradleProperty("golden.approve").getOrElse(""))
+    testLogging {
+        events("passed", "skipped", "failed")
+        showStandardStreams = true
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
+    // JaCoCo adds a method to LWJGL's callback interfaces, which LWJGL then rejects. render has no coverage tier.
+    extensions.configure<JacocoTaskExtension> { isEnabled = false }
+    // Gradle can't see a driver update, so never reuse an old result.
+    outputs.upToDateWhen { false }
+}
+
+// `check` has no Vulkan driver in CI, but it still compiles the tests so they can't rot.
+tasks.check {
+    dependsOn(renderTestSources.classesTaskName)
 }

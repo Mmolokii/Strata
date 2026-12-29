@@ -23,6 +23,7 @@ Closes #
 - [ ] `scripts/ci-local.sh` passes locally
 - [ ] Bug fix includes a test that failed before the fix
 - [ ] No allocation added to the render loop
+- [ ] Golden images unchanged, **or** I looked at the old and new images and both are shown above
 
 **Determinism** (anything under `geology/` or world generation)
 - [ ] No `java.util.Random`, `Math.*` transcendental functions or unordered iteration in generation code
