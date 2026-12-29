@@ -93,6 +93,7 @@ jobs:
           java-version: '25'
           distribution: temurin
           cache: gradle
+          cache-read-only: true # build (linux) downloads everything, so only it saves the cache
 
       # ci-only: installs tools that AGENTS.md's setup section installs locally
       - name: Install lavapipe, the Vulkan loader, validation layers and glslc

@@ -51,7 +51,7 @@ _Last updated: 2026-12-28_ · **Build mode** (no learner tasks)
 
 **#10 Protected `main`** ([#77](https://github.com/Mmolokii/Strata/pull/77)): one ruleset with no bypass replaces the old classic rule. It requires a PR, squash merging, and the Linux, render, PR title and security checks. `develop` is deleted and private vulnerability reporting is on. [docs/branch-protection.md](docs/branch-protection.md) records the settings and why the macOS build isn't required yet.
 
-**#13 Golden-image tests** (this PR): `./gradlew renderTest` draws every registered scene on lavapipe and compares it with its approved image; a mismatch or any Vulkan validation message fails it. Failures leave the expected, actual and diff images, which CI uploads. `-Pgolden.approve=<scene>` approves a change on purpose, only on lavapipe. It replaces the offscreen spike from #12.
+**#13 Golden-image tests** ([#78](https://github.com/Mmolokii/Strata/pull/78)): `./gradlew renderTest` draws every registered scene on lavapipe and compares it with its approved image; a mismatch or any Vulkan validation message fails it. Failures leave the expected, actual and diff images, which CI uploads. `-Pgolden.approve=<scene>` approves a change on purpose, only on lavapipe. It replaces the offscreen spike from #12.
 
 **Not yet true** (M0 work): some commands in `AGENTS.md`.
 

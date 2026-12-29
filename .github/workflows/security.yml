@@ -110,6 +110,7 @@ jobs:
           java-version: '25'
           distribution: temurin
           cache: gradle
+          cache-read-only: true # build (linux) downloads everything, so only it saves the cache
 
       - name: Resolve every Gradle dependency
         uses: gradle/actions/dependency-submission@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
