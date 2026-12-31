@@ -1,4 +1,6 @@
 import javax.inject.Inject
+import strata.build.defaultVulkanDriver
+import strata.build.useSystemVulkan
 
 plugins {
     id("strata.lwjgl-conventions")
@@ -64,38 +66,6 @@ val compileRenderTestShaders = tasks.register<CompileShaders>("compileRenderTest
 }
 renderTestSources.resources.srcDir(compileRenderTestShaders)
 
-// Run against the system Vulkan loader, so validation layers and driver selection (VK_DRIVER_FILES) work.
-// -Pvulkan.loader=<path> overrides the loader; on macOS it defaults to Homebrew's.
-val macOs = System.getProperty("os.name").lowercase().contains("mac")
-
-fun JavaForkOptions.useSystemVulkan() {
-    val loader = providers.gradleProperty("vulkan.loader")
-        .orElse(if (macOs) "/opt/homebrew/lib/libvulkan.1.dylib" else "")
-        .get()
-    if (loader.isNotEmpty()) {
-        systemProperty("org.lwjgl.vulkan.libname", loader)
-        // Layer manifests name their library without a path (libVkLayer_khronos_validation.dylib),
-        // so the dynamic linker must be able to find the loader's lib directory.
-        environment("DYLD_FALLBACK_LIBRARY_PATH", File(loader).parent)
-    }
-    // Driver choice and loader logging, declared as inputs so the configuration cache doesn't replay stale values.
-    listOf("VK_DRIVER_FILES", "VK_ICD_FILENAMES", "VK_LOADER_DEBUG").forEach { name ->
-        providers.environmentVariable(name).orNull?.let { environment(name, it) }
-    }
-}
-
-// Spike #11: `./gradlew :render:runVulkanSpike --args=--script`.
-tasks.register<JavaExec>("runVulkanSpike") {
-    group = "spike"
-    description = "Opens a Vulkan window that clears every frame (#11)."
-    classpath = sourceSets.main.get().runtimeClasspath
-    mainClass = "io.github.mmolokii.strata.render.spike.VulkanClearSpike"
-    // LWJGL calls native code and still uses sun.misc.Unsafe; Java 25 warns about both unless they're allowed.
-    jvmArgs("--enable-native-access=ALL-UNNAMED", "--sun-misc-unsafe-memory-access=allow")
-    useSystemVulkan()
-    if (macOs) jvmArgs("-XstartOnFirstThread")
-}
-
 // Golden images are approved on lavapipe, so use it unless the caller picked a driver.
 val lavapipeManifests = listOf(
     "/opt/homebrew/opt/mesa/share/vulkan/icd.d",
@@ -110,13 +80,8 @@ tasks.register<Test>("renderTest") {
     description = "Renders each scene offscreen and compares it with its golden image."
     testClassesDirs = renderTestSources.output.classesDirs
     classpath = renderTestSources.runtimeClasspath
-    useSystemVulkan()
-    if ("VK_DRIVER_FILES" !in environment && "VK_ICD_FILENAMES" !in environment) {
-        lavapipeManifests.map { fileTree(it) { include("lvp_icd*.json") } }
-            .flatMap { it.files.sorted() }
-            .firstOrNull()
-            ?.let { environment("VK_DRIVER_FILES", it.path) }
-    }
+    useSystemVulkan(providers)
+    defaultVulkanDriver(lavapipeManifests.flatMap { fileTree(it) { include("lvp_icd*.json") }.files.sorted() })
     systemProperty("java.awt.headless", "true")
     systemProperty("strata.golden.dir", rootProject.file("testdata/golden/render").path)
     systemProperty("strata.golden.out", layout.buildDirectory.dir("render-test").get().asFile.path)
