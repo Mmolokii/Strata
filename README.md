@@ -6,7 +6,7 @@ Strata grows each world by simulating deep time on a continent: plates collide a
 
 Written in Java 25 on raw [LWJGL 3](https://www.lwjgl.org/) and Vulkan. No engine framework.
 
-> **Status: pre-alpha, planning done, building M0.** Today the code opens a window and clears it, nothing more. The plan is in [docs/BUILD_PROMPT.md](docs/BUILD_PROMPT.md) and the current state is in [PROGRESS.md](PROGRESS.md). Nothing below "Roadmap" exists yet.
+> **Status: pre-alpha.** M0 (build, CI, Vulkan) is done and M1 is next. Today the game opens a Vulkan window and fills it with one colour, nothing more. The plan is in [docs/BUILD_PROMPT.md](docs/BUILD_PROMPT.md) and the current state is in [PROGRESS.md](PROGRESS.md). Nothing below "Roadmap" exists yet.
 
 ## How it works (planned)
 
@@ -30,17 +30,17 @@ Each phase ships as its own release with a demo and measured numbers.
 
 ## Building
 
-Requires JDK 25. Apple silicon Macs are the primary target; the build also works on Intel Macs, Linux (x64, arm64) and Windows (x64, arm64), picking LWJGL's native libraries for the machine it runs on.
+Requires JDK 25 and a few Vulkan tools: [AGENTS.md](AGENTS.md#setup-exact-commands) has the commands for macOS. Apple silicon Macs are the primary target; the build also works on Intel Macs, Linux (x64, arm64) and Windows (x64, arm64), picking LWJGL's native libraries for the machine it runs on.
 
 ```bash
 ./gradlew build
 ```
 
 ```bash
-./gradlew :app:run --args=--version
+./gradlew :app:run
 ```
 
-Today the app only prints its version. The Vulkan window arrives later in M0 (#14).
+That opens the window; Escape closes it. If it doesn't work, `./gradlew :app:run --args=--smoke-test` checks Vulkan on your machine and prints what's wrong.
 
 ## Contributing
 

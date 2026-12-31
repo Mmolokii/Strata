@@ -61,7 +61,9 @@ macOS is the main development platform, and its `build` job still runs on every 
 
 The cost: a Mac-only failure can be merged. **Check the macOS result after each merge.**
 
-**Revisit** when Strata has Mac-specific code, such as window or MoltenVK handling that only runs on macOS (#14 is the likely first case), and in any case before the v0.1 release.
+**Revisited in #14 (2026-12-31), and unchanged.** #14 added the first window and MoltenVK handling, but the macOS job never opens a window, so requiring it wouldn't catch a bug there. `./gradlew :app:run --args=--smoke-test` on a Mac does, so run it before merging a change to `render`, `client` or `app`. Runners are still scarce: `main`'s macOS job was cancelled for lack of one on `dd059c8`, `0f6dc7b` and `dbf105c`.
+
+**Revisit** when a macOS job in CI runs Mac-only code, and in any case before the v0.1 release.
 
 ## Other repository settings
 

@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-28_ · **Build mode** (no learner tasks)
+_Last updated: 2026-12-31_ · **Build mode** (no learner tasks)
 
 > Narrative status. The [Strata board](https://github.com/users/Mmolokii/projects/7) and its issues are the system of record for individual pieces of work. The plan is [docs/BUILD_PROMPT.md](docs/BUILD_PROMPT.md).
 
@@ -8,7 +8,7 @@ _Last updated: 2026-12-28_ · **Build mode** (no learner tasks)
 
 | Phase | Milestone | Status |
 |---|---|---|
-| 0 · Foundations | M0 · Foundations | 🟡 In progress (plan written: #2) |
+| 0 · Foundations | M0 · Foundations | ✅ Done 2026-12-31: [#3–#14](#where-things-stand) |
 | 1 · Deep Time → v0.1 | M1 · World core | ⚪ Not started |
 | | M2 · Atlas and the viewer | ⚪ Not started |
 | | M3 · Plates and strata | ⚪ Not started |
@@ -53,7 +53,9 @@ _Last updated: 2026-12-28_ · **Build mode** (no learner tasks)
 
 **#13 Golden-image tests** ([#78](https://github.com/Mmolokii/Strata/pull/78)): `./gradlew renderTest` draws every registered scene on lavapipe and compares it with its approved image; a mismatch or any Vulkan validation message fails it. Failures leave the expected, actual and diff images, which CI uploads. `-Pgolden.approve=<scene>` approves a change on purpose, only on lavapipe. It replaces the offscreen spike from #12.
 
-**Not yet true** (M0 work): some commands in `AGENTS.md`.
+**#14 Vulkan window** ([#80](https://github.com/Mmolokii/Strata/pull/80)): `./gradlew :app:run` opens a resizable window that clears through a Vulkan swapchain, with validation on; Escape closes it, and any validation message makes the exit status 1. `--smoke-test` resizes, minimises, restores and closes the window by itself; it passes with 0 validation errors or warnings on MoltenVK and KosmicKrisp. Development runs now use MoltenVK by default, as ADR 0007 decided; the loader had been picking KosmicKrisp. The swapchain spike is gone, and `AGENTS.md` lists only commands that exist.
+
+**M0 is done:** `scripts/ci-local.sh` passes, CI builds on macOS and Linux, the window opens on the Mac, and golden-image tests run in CI. The macOS build still isn't required on `main` ([why](docs/branch-protection.md#why-the-macos-build-isnt-required)).
 
 **Next**
-- M0: Vulkan launcher (#14)
+- M1 · World core, starting with coordinates and chunk addressing (#15)
