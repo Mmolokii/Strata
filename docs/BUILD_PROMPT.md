@@ -186,7 +186,7 @@ Strata/
 | **Vulkan 1.3** | Compute, indirect draws, explicit memory, a real future on every desktop OS; lavapipe for CI. | OpenGL 4.1 (deprecated and capped on macOS), WebGPU via wgpu-native (no mature Java bindings) · [ADR 0002](adr/0002-vulkan-via-lwjgl.md) |
 | **JOML** | Allocation-free vectors and matrices. | Hand-rolled math |
 | **Gradle (Kotlin DSL) + version catalog + convention plugins** | One place for versions and rules; module dependency rules enforceable. | Maven (weaker for multi-module conventions) · [ADR 0006](adr/0006-build-and-quality-gates.md) |
-| **JUnit 6, jqwik, JMH** | Unit, property and benchmark tests. Property tests suit meshing, storage and geology invariants. | JUnit alone |
+| **JUnit 6, JMH** | Unit, property and benchmark tests. Property tests suit meshing, storage and geology invariants; they are plain JUnit tests over edge cases plus fixed-seed random inputs. | jqwik, the first plan: since 1.10 its usage clause asks that AI coding agents not use it, it is in maintenance mode, and it runs on JUnit Platform 1.x (#15) |
 | **Spotless (google-java-format), Error Prone, NullAway with JSpecify** | Format, bug patterns and null safety at compile time. | Checkstyle (style only) |
 | **JaCoCo with per-module coverage tiers** | 90% for `core` and `geology`, 80% for `world`, `server`, `protocol`, `atlas`; `render` and `client` exempt with a reason (golden-image tests cover them). | One global number |
 | **jpackage** | Native app images per OS from the JDK itself. | Launch4j, Conveyor |

@@ -9,7 +9,7 @@ _Last updated: 2026-12-31_ · **Build mode** (no learner tasks)
 | Phase | Milestone | Status |
 |---|---|---|
 | 0 · Foundations | M0 · Foundations | ✅ Done 2026-12-31: [#3–#14](#where-things-stand) |
-| 1 · Deep Time → v0.1 | M1 · World core | ⚪ Not started |
+| 1 · Deep Time → v0.1 | M1 · World core | 🟡 In progress |
 | | M2 · Atlas and the viewer | ⚪ Not started |
 | | M3 · Plates and strata | ⚪ Not started |
 | | M4 · Erosion and water | ⚪ Not started |
@@ -57,5 +57,7 @@ _Last updated: 2026-12-31_ · **Build mode** (no learner tasks)
 
 **M0 is done:** `scripts/ci-local.sh` passes, CI builds on macOS and Linux, the window opens on the Mac, and golden-image tests run in CI. The macOS build still isn't required on `main` ([why](docs/branch-protection.md#why-the-macos-build-isnt-required)).
 
+**#15 Coordinates** ([#81](https://github.com/Mmolokii/Strata/pull/81)): `BlockPos`, `ChunkPos` and `LocalIndex` in `core`, with a world range of ±2²⁰ blocks on every axis and positions packed into one `long` ([DESIGN §4](DESIGN.md#coordinates)). Property tests are plain JUnit; jqwik was dropped from the plan.
+
 **Next**
-- M1 · World core, starting with coordinates and chunk addressing (#15)
+- M1: material and block registry (#16)
