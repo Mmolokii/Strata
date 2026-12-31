@@ -66,6 +66,15 @@ The "must not depend on" column is enforced by the build ([ADR 0006](docs/adr/00
 | Edits | Region files of changed chunks | Phase 3 (M14) |
 | Network messages | Versioned binary messages | ADR 0014 (M12) |
 
+### Coordinates
+
+One block is 1 m and y is up. The types are in `core`'s `coord` package.
+
+- **World range:** every axis runs from -1,048,576 to 1,048,575 (±2²⁰ blocks), far beyond the 16 km continent and its ocean. `BlockPos` and `ChunkPos` refuse anything outside it, so a position that exists can always be packed.
+- **Chunks** round down: chunk 0 holds blocks 0 to 31 and chunk -1 holds -32 to -1.
+- **Local index:** a block's place in its chunk is `y·1024 + z·32 + x`, so each horizontal layer is contiguous.
+- **Packed positions:** 21 signed bits per axis in one `long`: x in bits 42 to 62, y in 21 to 41, z in 0 to 20. Tests pin the layout.
+
 ## 5. Threading (planned)
 
 | Thread | Work |
