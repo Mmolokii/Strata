@@ -69,5 +69,7 @@ _Last updated: 2027-01-01_ · **Build mode** (no learner tasks)
 
 **#20 Repeatable generation code** ([#86](https://github.com/Mmolokii/Strata/pull/86)): `./gradlew check` fails when generation code calls unseeded randomness, the clock or `Math` functions that can differ between machines. The message gives the file, the line and what to use instead. It reads compiled classes with Java's own class-file reader, so there is no new dependency.
 
+**#21 Chunk scheduler** ([#87](https://github.com/Mmolokii/Strata/pull/87)): `ChunkScheduler` in `world` bakes chunks on worker threads, nearest to the player first, and drops cancelled ones. Results are the same at 1, 2 and all threads, in any order ([DESIGN §5](DESIGN.md#chunk-jobs)).
+
 **Next**
-- M1: chunk job scheduler (#21)
+- M1: world metadata and a placeholder noise generator (#22)

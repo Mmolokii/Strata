@@ -89,9 +89,22 @@ A block is one material, stored as its id. `Materials` in `core` defines all 45,
 |---|---|
 | Main thread | GLFW events and window (required on macOS: `-XstartOnFirstThread`), frame submission |
 | Server tick thread | Fixed 20 TPS loop: player tracking, edits, scheduling |
-| Generation pool | Chunk bakes and parallel simulation stages (`ForkJoinPool`), results independent of thread count |
+| Chunk workers | Chunk bakes, nearest to the player first (`ChunkScheduler`) |
+| Simulation pool | Parallel simulation stages (`ForkJoinPool`) |
 | Meshing pool | Chunk meshing on the client |
 | Virtual threads | I/O: saves, network (Phase 3) |
+
+### Chunk jobs
+
+`ChunkScheduler` in `world` bakes chunks on its own worker threads. `request(position)` returns a future, `moveTo(chunk)` re-sorts the queue around the player, and cancelling a future drops its job. It has its own queue because Java's thread pools can't re-sort theirs when the player moves.
+
+Scheduling decides when a chunk is baked, never what is in it. That holds because **jobs share no mutable state**:
+
+- The bake function gets only a position. Anything else it reads (seed, noise, continent model) is fixed before the first job starts.
+- Each job fills its own new `Chunk`, and nothing else touches that until the job is done.
+- Random numbers come from a stream keyed by the chunk, never from one shared between jobs.
+
+A test bakes the same chunks in different orders on 1, 2 and all threads and compares hashes.
 
 ## 6. Determinism rules
 
