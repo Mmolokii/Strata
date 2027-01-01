@@ -63,5 +63,7 @@ _Last updated: 2027-01-01_ · **Build mode** (no learner tasks)
 
 **#17 Chunk storage** ([#83](https://github.com/Mmolokii/Strata/pull/83), [ADR 0008](docs/adr/0008-chunk-storage.md)): `Chunk` in `core` stores a palette plus 0 to 16 bits per block. A uniform chunk takes 56 bytes, and one with all 45 materials takes half a plain array's memory; a random read takes 0.8 ns ([measurements](docs/performance.md#chunk-storage)). Tests compare it with a plain array over random reads and writes. `./gradlew :bench:jmh` exists now; #24 adds the noise and generation benchmarks.
 
+**#18 Random streams** ([#84](https://github.com/Mmolokii/Strata/pull/84), [ADR 0009](docs/adr/0009-random-streams.md)): `Rng.of(seed, "stage.name", coordinates...)` in `core` gives each key its own repeatable stream. Tests check it against the JDK's versions of the same algorithms, pin its exact output, and check that neighbouring streams look unrelated.
+
 **Next**
-- M1: deterministic random streams (#18)
+- M1: gradient noise and fractal layers (#19)

@@ -10,12 +10,12 @@ Numbers are assigned in order. Before taking a number, check the reserved list. 
 
 | Number | For | Milestone |
 |---|---|---|
-| 0009 | Deterministic RNG and noise: own implementation vs a library | M1 |
 | 0010 | The deep-time simulation model: grid, epochs, plates, layer stacks | M3 |
 | 0011 | Fluvial erosion solver (implicit stream-power) and lake filling | M4 |
 | 0012 | Renderer architecture: frame graph, memory allocation, descriptors, pipelines | M7 |
 | 0013 | Original texture and art pipeline | M10 |
 | 0014 | Network transport and protocol (Netty vs NIO, message schema) | M12 |
+| 0016 | Deterministic noise: own implementation vs a library (#19) | M1 |
 
 ## Index
 
@@ -29,4 +29,5 @@ Numbers are assigned in order. Before taking a number, check the reserved list. 
 | [0006](0006-build-and-quality-gates.md) | Gradle multi-module build with convention plugins and enforced quality gates | Accepted |
 | [0007](0007-macos-vulkan-driver-and-feature-baseline.md) | macOS: develop on MoltenVK, test KosmicKrisp, code to the feature set both share | Accepted |
 | [0008](0008-chunk-storage.md) | Chunks are stored as a palette plus bit-packed indexes | Accepted |
+| [0009](0009-random-streams.md) | Our own keyed random streams, built on SplitMix64 and xoshiro256++ | Accepted |
 | [0015](0015-headless-vulkan-in-ci-with-lavapipe.md) | Golden images render on Mesa's lavapipe in CI and are approved from its output | Accepted |

@@ -217,7 +217,7 @@ Each milestone is one or more PRs and ends with a **done when** exit test. Estim
 #### M1 · World core (~20 h)
 - Coordinates and math types; cubic 32³ chunks; block and material registry with an original material set (rock, soil, mineral, fluid)
 - Chunk storage with palette compression (ADR 0008), property tests
-- Deterministic RNG and noise (ADR 0009), with golden tests that produce identical bits on macOS and Linux
+- Deterministic RNG (ADR 0009) and noise (ADR 0016), with golden tests that produce identical bits on macOS and Linux
 - Chunk job scheduler on a worker pool whose results don't depend on thread count; world metadata (seed, generator version)
 - `bench` module with JMH and a first benchmark
 - **Done when:** a placeholder noise world generates chunks in parallel and its world hash for three seeds is identical on macOS and Linux CI, at 1 and N threads.

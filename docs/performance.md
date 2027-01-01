@@ -34,3 +34,18 @@ Measured 2027-01-01 for [ADR 0008](adr/0008-chunk-storage.md). Blocks are placed
 | Plain `char[]` | 16 | 65,552 | 0.264 ± 0.015 | 0.193 ± 0.010 | — |
 
 Writes slow down as the palette grows, because each one searches it.
+
+## Random streams
+
+Measured 2027-01-01 for [ADR 0009](adr/0009-random-streams.md).
+
+```bash
+./gradlew :bench:jmh --args="RngBenchmark"
+```
+
+| Operation | Time (ns) |
+|---|---|
+| `nextLong()` | 2.156 ± 0.015 |
+| `nextInt(45)` | 2.540 ± 0.022 |
+| `nextDouble()` | 2.296 ± 0.024 |
+| New stream for a 14-character stage and 2 coordinates, and its first number | 28.070 ± 0.388 |
