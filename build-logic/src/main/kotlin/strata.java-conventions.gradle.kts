@@ -1,10 +1,12 @@
 // Every Strata module: Java 25, formatting, static analysis, JUnit Platform, coverage tiers, module
-// boundaries, and versions from the catalog.
+// boundaries, repeatable world generation, and versions from the catalog.
 import net.ltgt.gradle.errorprone.CheckSeverity
 import net.ltgt.gradle.errorprone.errorprone
 import strata.build.CheckCoverageTier
+import strata.build.CheckDeterminism
 import strata.build.CheckModuleBoundaries
 import strata.build.CoverageTiers
+import strata.build.DeterminismRules
 
 plugins {
     java
@@ -99,4 +101,17 @@ val checkModuleBoundaries = tasks.register<CheckModuleBoundaries>("checkModuleBo
 
 tasks.check {
     dependsOn(checkCoverageTier, checkModuleBoundaries)
+}
+
+// World generation must not use the clock, unseeded randomness or inexact maths (ADR 0005).
+if (DeterminismRules.appliesTo(project.name)) {
+    val checkDeterminism = tasks.register<CheckDeterminism>("checkDeterminism") {
+        group = "verification"
+        description = "Fails when generation code calls something that can differ between runs or machines."
+        module = project.name
+        classes.from(sourceSets.main.map { it.output.classesDirs })
+    }
+    tasks.check {
+        dependsOn(checkDeterminism)
+    }
 }
