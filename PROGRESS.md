@@ -61,5 +61,7 @@ _Last updated: 2027-01-01_ · **Build mode** (no learner tasks)
 
 **#16 Materials** ([#82](https://github.com/Mmolokii/Strata/pull/82)): 45 real rocks, sediments, ores and fluids in `core`, with permanent ids and keys, category, hardness, density, porosity and colour. [docs/materials.md](docs/materials.md) gives a source for every value, or says it's an estimate; tests keep the page, the code and the permanent ids in step.
 
+**#17 Chunk storage** ([#83](https://github.com/Mmolokii/Strata/pull/83), [ADR 0008](docs/adr/0008-chunk-storage.md)): `Chunk` in `core` stores a palette plus 0 to 16 bits per block. A uniform chunk takes 56 bytes, and one with all 45 materials takes half a plain array's memory; a random read takes 0.8 ns ([measurements](docs/performance.md#chunk-storage)). Tests compare it with a plain array over random reads and writes. `./gradlew :bench:jmh` exists now; #24 adds the noise and generation benchmarks.
+
 **Next**
-- M1: chunk storage (#17)
+- M1: deterministic random streams (#18)

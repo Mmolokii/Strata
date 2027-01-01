@@ -1,4 +1,4 @@
-/** JMH benchmarks for the headless modules (JMH lands in #24). */
+/** JMH benchmarks for the headless modules. Results are in {@code docs/performance.md}. */
 @NullMarked
 package io.github.mmolokii.strata.bench;
 
