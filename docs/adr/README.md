@@ -15,7 +15,6 @@ Numbers are assigned in order. Before taking a number, check the reserved list. 
 | 0012 | Renderer architecture: frame graph, memory allocation, descriptors, pipelines | M7 |
 | 0013 | Original texture and art pipeline | M10 |
 | 0014 | Network transport and protocol (Netty vs NIO, message schema) | M12 |
-| 0016 | Deterministic noise: own implementation vs a library (#19) | M1 |
 
 ## Index
 
@@ -31,3 +30,4 @@ Numbers are assigned in order. Before taking a number, check the reserved list. 
 | [0008](0008-chunk-storage.md) | Chunks are stored as a palette plus bit-packed indexes | Accepted |
 | [0009](0009-random-streams.md) | Our own keyed random streams, built on SplitMix64 and xoshiro256++ | Accepted |
 | [0015](0015-headless-vulkan-in-ci-with-lavapipe.md) | Golden images render on Mesa's lavapipe in CI and are approved from its output | Accepted |
+| [0016](0016-gradient-noise.md) | Our own gradient noise, not a copied-in library | Accepted |

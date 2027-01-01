@@ -49,3 +49,17 @@ Measured 2027-01-01 for [ADR 0009](adr/0009-random-streams.md).
 | `nextInt(45)` | 2.540 ± 0.022 |
 | `nextDouble()` | 2.296 ± 0.024 |
 | New stream for a 14-character stage and 2 coordinates, and its first number | 28.070 ± 0.388 |
+
+## Noise
+
+Measured 2027-01-01 for [ADR 0016](adr/0016-gradient-noise.md), on one thread. Fractal noise has 6 layers. Warped noise is that, shifted by 3-layer noise on each axis.
+
+```bash
+./gradlew :bench:jmh --args="NoiseBenchmark"
+```
+
+| Noise | 2D (million samples per second) | 3D (million samples per second) |
+|---|---|---|
+| Gradient | 189.9 ± 0.4 | 66.9 ± 1.6 |
+| Fractal | 13.85 ± 0.08 | 4.96 ± 0.01 |
+| Warped | 5.41 ± 0.02 | 2.20 ± 0.02 |
