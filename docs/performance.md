@@ -1,0 +1,36 @@
+# Performance
+
+Measured numbers only, each with the command that produced it. More arrive with [#24](https://github.com/Mmolokii/Strata/issues/24).
+
+## Method
+
+- **Machine:** Apple M4 (10 cores), 16 GB, macOS 27.3.1, with other apps open.
+- **Java:** Temurin 25.0.5.1.
+- **Speed:** JMH 1.37, average time, 2 forks, each with 3 warm-up and 5 measured iterations of 200 ms. The ± is JMH's 99.9% confidence interval.
+- **Memory:** heap in use before and after creating 2,000 chunks (1,000,000 for uniform ones), divided by the count. Three runs gave the same numbers.
+
+Benchmarks don't run in CI, because shared runners are too noisy.
+
+## Chunk storage
+
+Measured 2027-01-01 for [ADR 0008](adr/0008-chunk-storage.md). Blocks are placed at random, and reads and writes go to random positions. 45 is every material in the game.
+
+```bash
+./gradlew :bench:jmh
+```
+
+```bash
+./gradlew :bench:chunkMemory
+```
+
+| Different blocks | Bits per block | Memory per chunk (bytes) | Read (ns) | Write (ns) | Compact a chunk (µs) |
+|---|---|---|---|---|---|
+| 1 | 0 | 56 | 0.745 ± 0.016 | 0.403 ± 0.004 | < 0.001 |
+| 2 | 1 | 4,168 | 0.802 ± 0.001 | 1.682 ± 0.071 | 122 ± 15 |
+| 4 | 2 | 8,264 | 0.802 ± 0.002 | 2.050 ± 0.123 | 194 ± 22 |
+| 16 | 4 | 16,480 | 0.804 ± 0.007 | 2.673 ± 0.176 | 217 ± 14 |
+| 45 | 8 | 33,344 | 0.803 ± 0.001 | 4.260 ± 0.195 | 319 ± 7 |
+| 300 | 16 | 65,584 | 0.504 ± 0.001 | 1.266 ± 0.024 | 246 ± 7 |
+| Plain `char[]` | 16 | 65,552 | 0.264 ± 0.015 | 0.193 ± 0.010 | — |
+
+Writes slow down as the palette grows, because each one searches it.

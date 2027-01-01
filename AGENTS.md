@@ -33,6 +33,8 @@ scripts/ci-local.sh
 | Check Vulkan works on this machine: resizes, minimises, restores and closes by itself in about 7 s, and fails on any validation error or warning | `./gradlew :app:run --args=--smoke-test` |
 | Print the version and generator version | `./gradlew :app:run --args=--version` |
 | Run the Atlas CLI (prints its version until #25 adds maps) | `./gradlew :atlas:run` |
+| Benchmarks, about a minute (add `--args="ChunkBenchmark.get"` for some of them) | `./gradlew :bench:jmh` |
+| Measure the memory one chunk uses | `./gradlew :bench:chunkMemory` |
 | Golden-image tests, on lavapipe unless `VK_DRIVER_FILES` picks another driver; failures leave `expected.png`, `actual.png` and `diff.png` in `render/build/render-test/<scene>/` | `./gradlew renderTest` |
 | Approve a scene's golden image on purpose (lavapipe only), then look at it | `./gradlew renderTest -Pgolden.approve=<scene>` ([how](CONTRIBUTING.md#golden-images)) |
 | Build for another platform (its natives and launch scripts; packages that run without a Vulkan install come with #60) | `./gradlew :app:installDist -Pstrata.natives=linux-x64` (also `macos-arm64`, `macos-x64`, `linux-arm64`, `windows-x64`, `windows-arm64`) |
@@ -55,6 +57,7 @@ scripts/ci-local.sh
 | `bench/` | JMH benchmarks |
 | `testdata/golden/` | Approved images; world hashes join them in `testdata/worlds/` (#23) |
 | `docs/adr/` | Decisions |
+| `docs/performance.md` | Measured numbers and how to repeat them |
 
 Shared build configuration lives in `build-logic/` convention plugins (`strata.java-conventions`, `strata.lwjgl-conventions`, `strata.application-conventions`); every dependency version is in `gradle/libs.versions.toml`. LWJGL natives are chosen per host by `strata.build.NativeTarget` (tested in `build-logic`, run by `./gradlew check`).
 

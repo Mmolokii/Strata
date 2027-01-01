@@ -15,6 +15,8 @@ nullaway = "0.14.4"
 jspecify = "1.0.1"
 # Build-time only: coverage, checked against coverage-tiers.json.
 jacoco = "0.8.16"
+# Benchmarks only (bench module): nothing that ships depends on it.
+jmh = "1.37"
 
 [libraries]
 lwjgl-bom = { module = "org.lwjgl:lwjgl-bom", version.ref = "lwjgl" }
@@ -30,6 +32,9 @@ junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher
 errorprone-core = { module = "com.google.errorprone:error_prone_core", version.ref = "errorprone" }
 nullaway = { module = "com.uber.nullaway:nullaway", version.ref = "nullaway" }
 jspecify = { module = "org.jspecify:jspecify", version.ref = "jspecify" }
+
+jmh-core = { module = "org.openjdk.jmh:jmh-core", version.ref = "jmh" }
+jmh-generator = { module = "org.openjdk.jmh:jmh-generator-annprocess", version.ref = "jmh" }
 
 # Gradle plugins used by build-logic's convention plugins.
 spotless-plugin = { module = "com.diffplug.spotless:spotless-plugin-gradle", version.ref = "spotless" }

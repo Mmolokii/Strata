@@ -55,11 +55,11 @@ The "must not depend on" column is enforced by the build ([ADR 0006](docs/adr/00
 4. **Serve** (`server`). Each tick (20 TPS) the server works out which chunks each player needs, schedules bakes on a worker pool, and sends finished chunks as `protocol` messages.
 5. **Draw** (`client`, `render`). The client hands chunk data to the renderer, which meshes on worker threads, uploads, culls and draws.
 
-## 4. Data formats (planned)
+## 4. Data formats
 
 | Data | Format | Decided in |
 |---|---|---|
-| Chunk storage | 32³ cubic chunk, palette of block states plus a bit-packed index array | ADR 0008 (M1) |
+| Chunk storage | 32³ cubic chunk, palette of blocks plus a bit-packed index array | [ADR 0008](docs/adr/0008-chunk-storage.md) |
 | Layer stack | Packed per-cell arrays: rock id, top elevation, age, deformation flags; capped depth with thin layers merged | ADR 0010 (M3) |
 | Continent model cache | Versioned binary file keyed by `(seed, generatorVersion, parameters)` | M4 |
 | World metadata | Small versioned file: seed, generator version, parameters, created-at | M1 |
@@ -78,6 +78,10 @@ One block is 1 m and y is up. The types are in `core`'s `coord` package.
 ### Materials
 
 A block is one material, stored as its id. `Materials` in `core` defines all 45, each with a permanent id, a permanent key such as `strata:sandstone`, a category, hardness, density, porosity and a display colour. Air is 0, so an empty chunk is all zeros. Ids run from 0 with no gaps, so looking one up is an array read. [docs/materials.md](docs/materials.md) lists the values and where each comes from.
+
+### Chunks
+
+`Chunk` in `core` keeps a palette of the different blocks it holds, and a 0, 1, 2, 4 or 8-bit index per position. Above 256 different blocks it stores 16-bit blocks directly. A uniform chunk takes 56 bytes, against 64 KiB for a plain array ([measurements](docs/performance.md#chunk-storage)). The width grows by itself; `compact()` shrinks it. Chunks aren't thread-safe. Why: [ADR 0008](docs/adr/0008-chunk-storage.md).
 
 ## 5. Threading (planned)
 
