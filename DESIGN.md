@@ -99,6 +99,8 @@ Summarised from [ADR 0005](docs/adr/0005-deterministic-world-generation.md): der
 
 Random numbers come from `Rng.of(seed, "stage.name", coordinates...)` in `core`. Each key has its own stream, so adding one never changes another. Renaming a stage changes the world. Why: [ADR 0009](docs/adr/0009-random-streams.md).
 
+Smooth fields come from `GradientNoise`, `FractalNoise` and `WarpedNoise` in `core`, keyed the same way. All return -1 to 1. Why: [ADR 0016](docs/adr/0016-gradient-noise.md).
+
 ## 7. Failure modes (planned)
 
 | Failure | Behaviour |

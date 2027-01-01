@@ -65,5 +65,7 @@ _Last updated: 2027-01-01_ · **Build mode** (no learner tasks)
 
 **#18 Random streams** ([#84](https://github.com/Mmolokii/Strata/pull/84), [ADR 0009](docs/adr/0009-random-streams.md)): `Rng.of(seed, "stage.name", coordinates...)` in `core` gives each key its own repeatable stream. Tests check it against the JDK's versions of the same algorithms, pin its exact output, and check that neighbouring streams look unrelated.
 
+**#19 Noise** ([#85](https://github.com/Mmolokii/Strata/pull/85), [ADR 0016](docs/adr/0016-gradient-noise.md)): 2D and 3D gradient noise, fractal layers and domain warping in `core`. It matches a separate brute-force version, and tests pin every bit of 60,000 values and check for seams. One thread takes 190 million plain 2D samples per second ([measurements](docs/performance.md#noise)).
+
 **Next**
-- M1: gradient noise and fractal layers (#19)
+- M1: ban nondeterministic APIs in generation code (#20)
