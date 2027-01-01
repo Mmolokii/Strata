@@ -83,7 +83,7 @@ Shared build configuration lives in `build-logic/` convention plugins (`strata.j
 These can't all be enforced by tooling. Breaking one is a bug, even if CI is green.
 
 **Determinism and correctness**
-1. **Never use `java.util.Random`, `ThreadLocalRandom`, `Math.random` or wall-clock time in generation code.** Derive streams from the seed with a stable key ([ADR 0005](docs/adr/0005-deterministic-world-generation.md)).
+1. **Never use `java.util.Random`, `ThreadLocalRandom`, `Math.random` or wall-clock time in generation code.** Use `Rng.of(seed, "stage.name", coordinates...)` ([ADR 0005](docs/adr/0005-deterministic-world-generation.md), [0009](docs/adr/0009-random-streams.md)).
 2. **Never use `Math.sin`, `Math.pow`, `Math.exp` and similar in generation code.** Use `StrictMath` or integer maths.
 3. **Never change generation output without bumping `generatorVersion`** and updating the golden hashes in the same PR.
 4. **Never let rendering or client code reach into `world`, `geology` or `server`.** Everything crosses `protocol` ([ADR 0003](docs/adr/0003-integrated-server-from-day-one.md)).

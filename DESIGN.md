@@ -97,6 +97,8 @@ A block is one material, stored as its id. `Materials` in `core` defines all 45,
 
 Summarised from [ADR 0005](docs/adr/0005-deterministic-world-generation.md): derived random streams only; `StrictMath` for transcendental functions in generation; no unordered iteration that affects results; parallel stages write disjoint outputs; golden world hashes checked on macOS and Linux at 1 and N threads; any output change bumps `generatorVersion`.
 
+Random numbers come from `Rng.of(seed, "stage.name", coordinates...)` in `core`. Each key has its own stream, so adding one never changes another. Renaming a stage changes the world. Why: [ADR 0009](docs/adr/0009-random-streams.md).
+
 ## 7. Failure modes (planned)
 
 | Failure | Behaviour |
