@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-31_ · **Build mode** (no learner tasks)
+_Last updated: 2027-01-01_ · **Build mode** (no learner tasks)
 
 > Narrative status. The [Strata board](https://github.com/users/Mmolokii/projects/7) and its issues are the system of record for individual pieces of work. The plan is [docs/BUILD_PROMPT.md](docs/BUILD_PROMPT.md).
 
@@ -59,5 +59,7 @@ _Last updated: 2026-12-31_ · **Build mode** (no learner tasks)
 
 **#15 Coordinates** ([#81](https://github.com/Mmolokii/Strata/pull/81)): `BlockPos`, `ChunkPos` and `LocalIndex` in `core`, with a world range of ±2²⁰ blocks on every axis and positions packed into one `long` ([DESIGN §4](DESIGN.md#coordinates)). Property tests are plain JUnit; jqwik was dropped from the plan.
 
+**#16 Materials** ([#82](https://github.com/Mmolokii/Strata/pull/82)): 45 real rocks, sediments, ores and fluids in `core`, with permanent ids and keys, category, hardness, density, porosity and colour. [docs/materials.md](docs/materials.md) gives a source for every value, or says it's an estimate; tests keep the page, the code and the permanent ids in step.
+
 **Next**
-- M1: material and block registry (#16)
+- M1: chunk storage (#17)

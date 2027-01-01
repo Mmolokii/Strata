@@ -18,3 +18,10 @@ sourceSets.main {
 tasks.processResources {
     dependsOn(generateVersionResource)
 }
+
+// MaterialsTest checks that the documented materials match the code.
+tasks.test {
+    val page = rootProject.layout.projectDirectory.file("docs/materials.md")
+    inputs.file(page).withPathSensitivity(PathSensitivity.NONE).withPropertyName("materialsPage")
+    systemProperty("strata.materials.page", page.asFile.path)
+}

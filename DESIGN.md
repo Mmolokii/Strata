@@ -75,6 +75,10 @@ One block is 1 m and y is up. The types are in `core`'s `coord` package.
 - **Local index:** a block's place in its chunk is `y·1024 + z·32 + x`, so each horizontal layer is contiguous.
 - **Packed positions:** 21 signed bits per axis in one `long`: x in bits 42 to 62, y in 21 to 41, z in 0 to 20. Tests pin the layout.
 
+### Materials
+
+A block is one material, stored as its id. `Materials` in `core` defines all 45, each with a permanent id, a permanent key such as `strata:sandstone`, a category, hardness, density, porosity and a display colour. Air is 0, so an empty chunk is all zeros. Ids run from 0 with no gaps, so looking one up is an array read. [docs/materials.md](docs/materials.md) lists the values and where each comes from.
+
 ## 5. Threading (planned)
 
 | Thread | Work |
