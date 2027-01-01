@@ -67,5 +67,7 @@ _Last updated: 2027-01-01_ · **Build mode** (no learner tasks)
 
 **#19 Noise** ([#85](https://github.com/Mmolokii/Strata/pull/85), [ADR 0016](docs/adr/0016-gradient-noise.md)): 2D and 3D gradient noise, fractal layers and domain warping in `core`. It matches a separate brute-force version, and tests pin every bit of 60,000 values and check for seams. One thread takes 190 million plain 2D samples per second ([measurements](docs/performance.md#noise)).
 
+**#20 Repeatable generation code** ([#86](https://github.com/Mmolokii/Strata/pull/86)): `./gradlew check` fails when generation code calls unseeded randomness, the clock or `Math` functions that can differ between machines. The message gives the file, the line and what to use instead. It reads compiled classes with Java's own class-file reader, so there is no new dependency.
+
 **Next**
-- M1: ban nondeterministic APIs in generation code (#20)
+- M1: chunk job scheduler (#21)
