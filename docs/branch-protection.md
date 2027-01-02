@@ -43,7 +43,7 @@ $ gh api repos/Mmolokii/Strata/branches --jq '[.[].name]'
 
 | Check | Workflow | What it proves |
 |---|---|---|
-| `build (linux)` | `ci.yml` | Formatting, Error Prone, NullAway, tests, coverage tiers, module boundaries, build |
+| `build (linux)` | `ci.yml` | Formatting, Error Prone, NullAway, approved world hashes, tests, coverage tiers, module boundaries, build |
 | `render (lavapipe)` | `ci.yml` | The rendered image matches the approved one |
 | `Conventional title and linked issue` | `pr-hygiene.yml` | The title is a conventional commit and the PR closes an issue |
 | `codeql (java-kotlin)`, `codeql (actions)` | `security.yml` | The analysis ran |

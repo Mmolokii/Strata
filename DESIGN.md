@@ -132,6 +132,8 @@ A test bakes the same chunks in different orders on 1, 2 and all threads and com
 
 Summarised from [ADR 0005](docs/adr/0005-deterministic-world-generation.md): derived random streams only; `StrictMath` for transcendental functions in generation; no unordered iteration that affects results; parallel stages write disjoint outputs; golden world hashes checked on macOS and Linux at 1 and N threads; any output change bumps `generatorVersion`.
 
+`determinismTest` in `world` hashes every block of a fixed region for three seeds, through `ChunkScheduler` on 1 and many threads, and compares them with `testdata/worlds/generator-<version>.txt`. CI runs it on macOS and Linux. Changed worlds fail it until the generator version is bumped and its new hashes are approved ([how](CONTRIBUTING.md#world-hashes)).
+
 `./gradlew check` fails if `core`, `geology` or `world.gen` calls unseeded randomness, the clock or an inexact `Math` function. New generation code in `world` goes in `world.gen`, or the check won't see it.
 
 Random numbers come from `Rng.of(seed, "stage.name", coordinates...)` in `core`. Each key has its own stream, so adding one never changes another. Renaming a stage changes the world. Why: [ADR 0009](docs/adr/0009-random-streams.md).

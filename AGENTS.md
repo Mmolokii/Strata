@@ -37,6 +37,8 @@ scripts/ci-local.sh
 | Measure the memory one chunk uses | `./gradlew :bench:chunkMemory` |
 | Golden-image tests, on lavapipe unless `VK_DRIVER_FILES` picks another driver; failures leave `expected.png`, `actual.png` and `diff.png` in `render/build/render-test/<scene>/` | `./gradlew renderTest` |
 | Approve a scene's golden image on purpose (lavapipe only), then look at it | `./gradlew renderTest -Pgolden.approve=<scene>` ([how](CONTRIBUTING.md#golden-images)) |
+| Check that seeds still give the approved worlds, on 1 and many threads (part of `check`) | `./gradlew :world:determinismTest` |
+| Approve the worlds of a new generator version | `./gradlew :world:determinismTest -Pworlds.approve` ([how](CONTRIBUTING.md#world-hashes)) |
 | Build for another platform (its natives and launch scripts; packages that run without a Vulkan install come with #60) | `./gradlew :app:installDist -Pstrata.natives=linux-x64` (also `macos-arm64`, `macos-x64`, `linux-arm64`, `windows-x64`, `windows-arm64`) |
 | Lint workflows after changing `.github/` (`brew install actionlint zizmor`) | `actionlint && zizmor .github` |
 | **The whole CI gate, locally** | `scripts/ci-local.sh` |
@@ -55,7 +57,8 @@ scripts/ci-local.sh
 | `atlas/` | CLI that renders maps, cross-sections and time-lapses |
 | `app/` | Launcher |
 | `bench/` | JMH benchmarks |
-| `testdata/golden/` | Approved images; world hashes join them in `testdata/worlds/` (#23) |
+| `testdata/golden/` | Approved images |
+| `testdata/worlds/` | Approved world hashes, one file per generator version |
 | `docs/adr/` | Decisions |
 | `docs/performance.md` | Measured numbers and how to repeat them |
 
@@ -70,7 +73,7 @@ Shared build configuration lives in `build-logic/` convention plugins (`strata.j
 | Line and branch coverage by the module's own tests: 90% `core`, `geology`; 80% `world`, `server`, `protocol`, `atlas`; `render`, `client`, `app`, `bench` exempt with a reason. No tests, or no entry in the file, fails | `coverage-tiers.json`, checked by `checkCoverageTier` (JaCoCo, part of `check`); see what's missed in `<module>/build/reports/jacoco/test/html/index.html` |
 | Headless modules never depend on LWJGL; client modules never depend on server-side modules; every module has a rule | `checkModuleBoundaries` (part of `check`), rules in `build-logic`'s `ModuleBoundaries.kt` |
 | Generation code (`core`, `geology`, `world.gen`) never calls unseeded randomness, the clock or inexact `Math` functions | `checkDeterminism` (part of `check`), rules in `build-logic`'s `DeterminismRules.kt`. It doesn't see unordered iteration or calls inside libraries; review does |
-| Same seed and generator version give the same world on macOS and Linux at 1 and N threads | Determinism tests in CI (from #23; until then, review) |
+| Same seed and generator version give the same world on macOS and Linux at 1 and N threads | `determinismTest` (part of `check`, and its own step in `ci.yml` on both) |
 | Rendering matches approved images, with no Vulkan validation errors or warnings | `./gradlew renderTest` on lavapipe, in `ci.yml` |
 | Workflows are valid, actions pinned to SHAs, least-privilege tokens | actionlint and zizmor, in `security.yml` |
 | No new dependency with a known high or critical vulnerability; an official Gradle wrapper; CodeQL on Java and workflows | `security.yml` |

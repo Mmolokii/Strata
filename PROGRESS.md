@@ -73,5 +73,7 @@ _Last updated: 2027-01-02_ · **Build mode** (no learner tasks)
 
 **#22 Placeholder world** ([#88](https://github.com/Mmolokii/Strata/pull/88)): `NoiseWorldGenerator` makes islands with beaches and folded rock layers from a seed, behind the `WorldGenerator` interface that the geology will use later. `WorldFile` saves a world's seed, generator version and parameters, and refuses damaged files and other versions ([DESIGN §4](DESIGN.md#world-file)). The generator version is now 1.
 
+**#23 Determinism test** ([#89](https://github.com/Mmolokii/Strata/pull/89)): `./gradlew :world:determinismTest` hashes 256³ blocks for three seeds on 1 and many threads and compares them with `testdata/worlds/`, in CI on macOS and Linux. Changing a world fails it until the generator version is bumped ([how](CONTRIBUTING.md#world-hashes)).
+
 **Next**
-- M1: determinism test with world hashes across OS and thread counts (#23)
+- M1: the rest of the benchmark module and a manual workflow (#24)

@@ -69,6 +69,9 @@ jobs:
       - name: Compile with Error Prone and NullAway
         run: ./gradlew classes testClasses
 
+      - name: Same seed, same world
+        run: ./gradlew :world:determinismTest
+
       - name: Tests and coverage tiers
         run: ./gradlew check
 
