@@ -62,9 +62,27 @@ The "must not depend on" column is enforced by the build ([ADR 0006](docs/adr/00
 | Chunk storage | 32³ cubic chunk, palette of blocks plus a bit-packed index array | [ADR 0008](docs/adr/0008-chunk-storage.md) |
 | Layer stack | Packed per-cell arrays: rock id, top elevation, age, deformation flags; capped depth with thin layers merged | ADR 0010 (M3) |
 | Continent model cache | Versioned binary file keyed by `(seed, generatorVersion, parameters)` | M4 |
-| World metadata | Small versioned file: seed, generator version, parameters, created-at | M1 |
+| World metadata | A few lines of text: format version, seed, generator version, parameters, created-at, checksum | [World file](#world-file) |
 | Edits | Region files of changed chunks | Phase 3 (M14) |
 | Network messages | Versioned binary messages | ADR 0014 (M12) |
+
+### World file
+
+`WorldFile` in `world.save` writes and reads the metadata that defines a world:
+
+```
+strata-world 1
+seed=-42
+generatorVersion=1
+relief=96
+createdAt=2027-01-02T10:20:30Z
+checksum=<CRC-32 of the lines above>
+```
+
+- The first line is the file format's version. Its shape never changes, so any Strata can tell that a file is from another version.
+- The checksum is there because one wrong digit in the seed would quietly open a different world.
+- Reading refuses a damaged file, another format version or another generator version. The message says why, and the file isn't touched.
+- Creating a world never replaces an existing file, even a broken one.
 
 ### Coordinates
 
@@ -93,6 +111,10 @@ A block is one material, stored as its id. `Materials` in `core` defines all 45,
 | Simulation pool | Parallel simulation stages (`ForkJoinPool`) |
 | Meshing pool | Chunk meshing on the client |
 | Virtual threads | I/O: saves, network (Phase 3) |
+
+### Generators
+
+A `WorldGenerator` in `world.gen` turns a chunk position into a chunk. `NoiseWorldGenerator` stands in until the geology exists: hills, sea and beaches from noise, with soil over five folded rock layers. Sea level is y = 0.
 
 ### Chunk jobs
 
@@ -124,4 +146,4 @@ Smooth fields come from `GradientNoise`, `FractalNoise` and `WarpedNoise` in `co
 | Validation layer error (debug, CI) | Logged with the object names; fails golden-image tests |
 | Swapchain out of date (resize, minimise) | Recreate the swapchain; skip frames while minimised |
 | Continent cache from another generator version | Ignored and regenerated, with a log line |
-| Corrupt world metadata | Refuse to load with a clear message; never overwrite it |
+| World metadata is corrupt, or from another format or generator version | Refuse to load with a clear message; never overwrite it |

@@ -13,7 +13,7 @@ public final class StrataVersion {
      * Version of world generation output. Bump it in any change that alters what a seed generates,
      * together with the golden world hashes (ADR 0005).
      */
-    public static final int GENERATOR_VERSION = 0;
+    public static final int GENERATOR_VERSION = 1;
 
     private static final String RESOURCE = "strata-version.properties";
 

@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2027-01-01_ · **Build mode** (no learner tasks)
+_Last updated: 2027-01-02_ · **Build mode** (no learner tasks)
 
 > Narrative status. The [Strata board](https://github.com/users/Mmolokii/projects/7) and its issues are the system of record for individual pieces of work. The plan is [docs/BUILD_PROMPT.md](docs/BUILD_PROMPT.md).
 
@@ -71,5 +71,7 @@ _Last updated: 2027-01-01_ · **Build mode** (no learner tasks)
 
 **#21 Chunk scheduler** ([#87](https://github.com/Mmolokii/Strata/pull/87)): `ChunkScheduler` in `world` bakes chunks on worker threads, nearest to the player first, and drops cancelled ones. Results are the same at 1, 2 and all threads, in any order ([DESIGN §5](DESIGN.md#chunk-jobs)).
 
+**#22 Placeholder world** ([#88](https://github.com/Mmolokii/Strata/pull/88)): `NoiseWorldGenerator` makes islands with beaches and folded rock layers from a seed, behind the `WorldGenerator` interface that the geology will use later. `WorldFile` saves a world's seed, generator version and parameters, and refuses damaged files and other versions ([DESIGN §4](DESIGN.md#world-file)). The generator version is now 1.
+
 **Next**
-- M1: world metadata and a placeholder noise generator (#22)
+- M1: determinism test with world hashes across OS and thread counts (#23)
