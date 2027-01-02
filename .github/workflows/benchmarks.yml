@@ -1,0 +1,63 @@
+name: Benchmarks
+
+# Runs the JMH benchmarks when someone asks: Actions → Benchmarks → Run workflow, or
+# `gh workflow run benchmarks.yml -f filter=NoiseBenchmark`. Never on a push or PR, because shared runners are
+# too noisy to gate on. Compare runs with each other only loosely, and never with docs/performance.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      filter:
+        description: 'Which benchmarks, such as NoiseBenchmark (empty runs all)'
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: benchmarks-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash # adds -o pipefail
+
+jobs:
+  jmh:
+    name: jmh
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: '25'
+          distribution: temurin
+          cache: gradle
+          cache-read-only: true # build (linux) in ci.yml saves the cache
+
+      - name: Run the benchmarks
+        env:
+          FILTER: ${{ inputs.filter }}
+        run: ./gradlew :bench:jmh --args="$FILTER" | tee jmh.txt
+
+      - name: Show the results on the run's page
+        run: |
+          {
+            echo '```'
+            lscpu | grep -E '^(Model name|CPU\(s\)):'
+            sed -n '/^Benchmark .*Score/,/^$/p' jmh.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the full output
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: jmh
+          path: jmh.txt

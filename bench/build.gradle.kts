@@ -28,6 +28,8 @@ tasks.register<JavaExec>("jmh") {
     group = "benchmark"
     description = "Runs the JMH benchmarks."
     mainClass = "org.openjdk.jmh.Main"
+    // Added to any --args. Without it, JMH exits with 0 even when a benchmark throws.
+    argumentProviders.add { listOf("-foe", "true") }
     classpath = sourceSets.main.get().runtimeClasspath
 }
 

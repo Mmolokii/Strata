@@ -9,7 +9,7 @@ _Last updated: 2027-01-02_ · **Build mode** (no learner tasks)
 | Phase | Milestone | Status |
 |---|---|---|
 | 0 · Foundations | M0 · Foundations | ✅ Done 2026-12-31: [#3–#14](#where-things-stand) |
-| 1 · Deep Time → v0.1 | M1 · World core | 🟡 In progress |
+| 1 · Deep Time → v0.1 | M1 · World core | ✅ Done 2027-01-02: [#15–#24](#where-things-stand) |
 | | M2 · Atlas and the viewer | ⚪ Not started |
 | | M3 · Plates and strata | ⚪ Not started |
 | | M4 · Erosion and water | ⚪ Not started |
@@ -75,5 +75,7 @@ _Last updated: 2027-01-02_ · **Build mode** (no learner tasks)
 
 **#23 Determinism test** ([#89](https://github.com/Mmolokii/Strata/pull/89)): `./gradlew :world:determinismTest` hashes 256³ blocks for three seeds on 1 and many threads and compares them with `testdata/worlds/`, in CI on macOS and Linux. Changing a world fails it until the generator version is bumped ([how](CONTRIBUTING.md#world-hashes)).
 
+**#24 Benchmarks** ([#90](https://github.com/Mmolokii/Strata/pull/90)): `./gradlew :bench:jmh` now measures chunk generation as well as chunk storage, random streams and noise. One thread makes about 4,000 placeholder chunks a second on the author's M4, and 8 threads about 19,000 ([docs/performance.md](docs/performance.md)). A `Benchmarks` workflow runs them on GitHub when started by hand.
+
 **Next**
-- M1: the rest of the benchmark module and a manual workflow (#24)
+- M2: an Atlas command that draws a shaded height map of a seed (#25)

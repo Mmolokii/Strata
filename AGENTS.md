@@ -33,7 +33,8 @@ scripts/ci-local.sh
 | Check Vulkan works on this machine: resizes, minimises, restores and closes by itself in about 7 s, and fails on any validation error or warning | `./gradlew :app:run --args=--smoke-test` |
 | Print the version and generator version | `./gradlew :app:run --args=--version` |
 | Run the Atlas CLI (prints its version until #25 adds maps) | `./gradlew :atlas:run` |
-| Benchmarks, about a minute (add `--args="ChunkBenchmark.get"` for some of them) | `./gradlew :bench:jmh` |
+| Benchmarks, about 3 minutes (add `--args="ChunkBenchmark.get"` for some of them). Close other apps first | `./gradlew :bench:jmh` |
+| Run them on GitHub, for a rough check only | `gh workflow run benchmarks.yml -f filter=ChunkBenchmark` |
 | Measure the memory one chunk uses | `./gradlew :bench:chunkMemory` |
 | Golden-image tests, on lavapipe unless `VK_DRIVER_FILES` picks another driver; failures leave `expected.png`, `actual.png` and `diff.png` in `render/build/render-test/<scene>/` | `./gradlew renderTest` |
 | Approve a scene's golden image on purpose (lavapipe only), then look at it | `./gradlew renderTest -Pgolden.approve=<scene>` ([how](CONTRIBUTING.md#golden-images)) |
